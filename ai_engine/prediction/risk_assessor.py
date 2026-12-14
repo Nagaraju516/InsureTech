@@ -122,9 +122,11 @@ def assess_underwriting_risk(
         f"This score is strictly advisory and does not replace human underwriting review."
     )
 
+    top_driver = contributing[0]['factor'] if contributing else 'Baseline Profile'
     return {
         'risk_score': score,
         'risk_category': band,
+        'top_risk_driver': top_driver,
         'contributing_factors': contributing,
         'explanation': explanation,
         'model_version': MODEL_VERSION,
