@@ -11,11 +11,12 @@ from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsAdminRole, IsCustomerOwnerOrAdmin, IsCustomerRole
 from apps.analytics.services import log_audit_event
-from apps.claims.models import Claim, ClaimDocument
+from apps.claims.models import Claim, ClaimDocument, ClaimStatusHistory
 from apps.claims.serializers import (
     AdminClaimReviewSerializer,
     ClaimDocumentSerializer,
     ClaimSerializer,
+    ClaimStatusHistorySerializer,
     ClaimSubmitSerializer,
     validate_uploaded_claim_file,
 )
@@ -82,6 +83,12 @@ class ClaimSubmitView(APIView):
             title=data['title'].strip(),
             description=data['description'].strip(),
             status=Claim.Status.SUBMITTED,
+        )
+        ClaimStatusHistory.objects.create(
+            claim=claim,
+            status=Claim.Status.SUBMITTED,
+            remarks='Claim submitted by customer.',
+            changed_by=request.user,
         )
 
         for f in files:
@@ -264,6 +271,12 @@ class AdminClaimReviewView(APIView):
         claim.reviewed_by = request.user
         claim.reviewed_at = timezone.now()
         claim.save()
+        ClaimStatusHistory.objects.create(
+            claim=claim,
+            status=new_status,
+            remarks=claim.admin_remarks,
+            changed_by=request.user,
+        )
 
         create_notification(
             user=claim.customer.user,
@@ -291,3 +304,25 @@ class AdminClaimReviewView(APIView):
 
     def patch(self, request, pk):
         return self.post(request, pk)
+
+
+class ClaimTimelineView(APIView):
+    """Returns immutable timestamped transition history for a claim (owner or admin)."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, pk):
+        claim = Claim.objects.select_related('customer__user').filter(pk=pk).first()
+        if not claim:
+            return Response({'detail': 'Claim not found.'}, status=status.HTTP_404_NOT_FOUND)
+        is_admin = getattr(request.user, 'is_admin_role', False)
+        if not (is_admin or claim.customer.user_id == request.user.id):
+            return Response({'detail': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+        history = claim.status_history.select_related('changed_by').all()
+        return Response(
+            {
+                'claim_reference': claim.claim_reference,
+                'current_status': claim.status,
+                'timeline': ClaimStatusHistorySerializer(history, many=True).data,
+            }
+        )

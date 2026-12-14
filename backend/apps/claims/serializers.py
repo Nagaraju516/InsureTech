@@ -1,7 +1,7 @@
 from pathlib import Path
 from django.conf import settings
 from rest_framework import serializers
-from apps.claims.models import Claim, ClaimDocument
+from apps.claims.models import Claim, ClaimDocument, ClaimStatusHistory
 from apps.policies.models import Policy
 
 
@@ -42,6 +42,14 @@ class ClaimDocumentSerializer(serializers.ModelSerializer):
         return f'/api/claims/documents/{obj.id}/download/'
 
 
+class ClaimStatusHistorySerializer(serializers.ModelSerializer):
+    changed_by_username = serializers.CharField(source='changed_by.username', read_only=True, default='SYSTEM')
+
+    class Meta:
+        model = ClaimStatusHistory
+        fields = ['id', 'status', 'remarks', 'changed_by_username', 'created_at']
+
+
 class ClaimSerializer(serializers.ModelSerializer):
     policy_number = serializers.CharField(source='policy.policy_number', read_only=True)
     product_name = serializers.CharField(source='policy.product.name', read_only=True)
@@ -53,6 +61,7 @@ class ClaimSerializer(serializers.ModelSerializer):
     customer_email = serializers.EmailField(source='customer.user.email', read_only=True)
     reviewed_by_username = serializers.CharField(source='reviewed_by.username', read_only=True, default='')
     documents = ClaimDocumentSerializer(many=True, read_only=True)
+    status_history = ClaimStatusHistorySerializer(many=True, read_only=True)
     latest_fraud_alert = serializers.SerializerMethodField()
 
     class Meta:
@@ -79,6 +88,7 @@ class ClaimSerializer(serializers.ModelSerializer):
             'reviewed_by_username',
             'reviewed_at',
             'documents',
+            'status_history',
             'latest_fraud_alert',
             'created_at',
             'updated_at',

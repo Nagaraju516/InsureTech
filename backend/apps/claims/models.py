@@ -79,3 +79,30 @@ class ClaimDocument(models.Model):
 
     def __str__(self) -> str:
         return f"{self.file_name} ({self.claim.claim_reference})"
+
+
+class ClaimStatusHistory(models.Model):
+    """Immutable timeline log for every claim status transition."""
+
+    claim = models.ForeignKey(
+        Claim,
+        on_delete=models.CASCADE,
+        related_name='status_history',
+    )
+    status = models.CharField(max_length=40, choices=Claim.Status.choices)
+    remarks = models.TextField(blank=True, default='')
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='claim_status_changes',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'claim_status_history'
+        ordering = ['created_at']
+
+    def __str__(self) -> str:
+        return f"{self.claim.claim_reference} -> {self.status}"

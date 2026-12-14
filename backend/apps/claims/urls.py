@@ -7,6 +7,7 @@ from apps.claims.views import (
     ClaimDocumentUploadView,
     ClaimListView,
     ClaimSubmitView,
+    ClaimTimelineView,
     MyClaimListView,
 )
 
@@ -15,6 +16,7 @@ urlpatterns = [
     path('my/', MyClaimListView.as_view(), name='claim-my-list'),
     path('submit/', ClaimSubmitView.as_view(), name='claim-submit'),
     path('<int:pk>/', ClaimDetailView.as_view(), name='claim-detail'),
+    path('<int:pk>/timeline/', ClaimTimelineView.as_view(), name='claim-timeline'),
     path('<int:pk>/documents/', ClaimDocumentUploadView.as_view(), name='claim-document-upload'),
     path('<int:pk>/review/', AdminClaimReviewView.as_view(), name='claim-review'),
     path('documents/<int:doc_id>/download/', ClaimDocumentDownloadView.as_view(), name='claim-document-download'),
