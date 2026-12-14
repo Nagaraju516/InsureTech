@@ -10,6 +10,7 @@ import PolicyListingPage from './pages/public/PolicyListingPage';
 import PolicyDetailsPage from './pages/public/PolicyDetailsPage';
 import LoginPage from './pages/public/LoginPage';
 import RegisterPage from './pages/public/RegisterPage';
+import ResetPasswordDemoPage from './pages/public/ResetPasswordDemoPage';
 
 import CustomerDashboardPage from './pages/customer/CustomerDashboardPage';
 import ProfilePage from './pages/customer/ProfilePage';
@@ -45,7 +46,7 @@ export default function App() {
           <Route path="/calculator" element={<PremiumCalculatorPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/reset-password" element={<LoginPage />} />
+          <Route path="/reset-password" element={<ResetPasswordDemoPage />} />
 
           {/* Customer Protected Routes */}
           <Route path="/dashboard" element={<CustomerRoute><CustomerDashboardPage /></CustomerRoute>} />

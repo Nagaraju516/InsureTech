@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Check, ShieldAlert } from 'lucide-react';
 import { PublicLayout } from '../../components/Layout';
 import { PaymentModal } from '../../components/PaymentModal';
+import { RatingWidget } from '../../components/RatingWidget';
 import { formatCurrency } from '../../components/Charts';
 import { useAuth } from '../../context/AuthContext';
 import api, { extractApiError } from '../../services/api';
@@ -343,6 +344,12 @@ export default function PolicyDetailsPage() {
                 </form>
               )}
             </div>
+          </div>
+        )}
+
+        {product && (
+          <div style={{ marginTop: 24 }}>
+            <RatingWidget reviewableType="PRODUCT" reviewableId={Number(id)} allowSubmit={Boolean(user)} />
           </div>
         )}
 

@@ -8,6 +8,7 @@ export default function AdminRiskAssessmentPage() {
   const [assessments, setAssessments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState(null);
+  const [whatIf, setWhatIf] = useState(null);
   const [error, setError] = useState('');
   const [form, setForm] = useState({
     category_code: 'HEALTH',
@@ -37,14 +38,19 @@ export default function AdminRiskAssessmentPage() {
     e.preventDefault();
     setError('');
     try {
-      const res = await api.post('/intelligence/risk-assessments/evaluate/', {
+      const payload = {
         ...form,
         age: Number(form.age),
         coverage_amount: Number(form.coverage_amount),
         duration_years: Number(form.duration_years),
         vehicle_age_years: Number(form.vehicle_age_years),
-      });
+      };
+      const [res, wifRes] = await Promise.all([
+        api.post('/intelligence/risk-assessments/evaluate/', payload),
+        api.post('/intelligence/risk/what-if/', payload),
+      ]);
       setResult(res.data);
+      setWhatIf(wifRes.data);
       loadList();
     } catch (err) {
       setError(extractApiError(err, 'Risk evaluation failed.'));
@@ -116,6 +122,13 @@ export default function AdminRiskAssessmentPage() {
                   <li key={idx}><strong>{f.factor} ({f.impact}):</strong> {f.detail}</li>
                 ))}
               </ul>
+              {whatIf && (
+                <div className="alert alert-info" style={{ marginTop: 12, marginBottom: 0 }}>
+                  <strong>What-If Risk Mitigation Simulation:</strong> Mitigating controllable risk factors reduces the score from{' '}
+                  <strong>{whatIf.baseline.risk_score}</strong> to <strong>{whatIf.mitigated.risk_score}</strong>{' '}
+                  (<strong>{whatIf.risk_score_reduction >= 0 ? `-${whatIf.risk_score_reduction}` : `+${Math.abs(whatIf.risk_score_reduction)}`} pts</strong>).
+                </div>
+              )}
             </div>
           )}
         </div>

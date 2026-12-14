@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Receipt } from 'lucide-react';
+import { Download, Receipt } from 'lucide-react';
 import { PortalLayout } from '../../components/Layout';
 import { StatusBadge, formatCurrency } from '../../components/Charts';
 import api from '../../services/api';
@@ -21,6 +21,22 @@ export default function PaymentHistoryPage() {
     try {
       const res = await api.get(`/payments/${id}/receipt/`);
       setSelectedReceipt(res.data);
+    } catch {
+      // ignore
+    }
+  };
+
+  const downloadReceiptPdf = async (pay) => {
+    try {
+      const res = await api.get(`/payments/${pay.id}/receipt-pdf/`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${pay.receipt_number}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
     } catch {
       // ignore
     }
@@ -63,9 +79,14 @@ export default function PaymentHistoryPage() {
                   <td><StatusBadge status={pay.status} /></td>
                   <td style={{ fontSize: '0.84rem' }}>{new Date(pay.created_at).toLocaleString()}</td>
                   <td>
-                    <button type="button" className="btn btn-outline btn-sm" onClick={() => openReceipt(pay.id)}>
-                      <Receipt size={14} /> View Receipt
-                    </button>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => openReceipt(pay.id)}>
+                        <Receipt size={14} /> View
+                      </button>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => downloadReceiptPdf(pay)}>
+                        <Download size={14} /> PDF
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -91,6 +112,9 @@ export default function PaymentHistoryPage() {
               </p>
             </div>
             <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button type="button" className="btn btn-teal" onClick={() => downloadReceiptPdf(selectedReceipt)}>
+                <Download size={14} /> Download PDF
+              </button>
               <button type="button" className="btn btn-outline" onClick={() => window.print()}>Print</button>
               <button type="button" className="btn btn-primary" onClick={() => setSelectedReceipt(null)}>Close</button>
             </div>
