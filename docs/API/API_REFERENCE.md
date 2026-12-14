@@ -16,6 +16,7 @@
 | `POST` | `/api/auth/logout/` | Authenticated | Blacklist refresh token & record audit event |
 | `POST` | `/api/auth/refresh/` | Public (Refresh token) | Rotate and refresh JWT access token |
 | `GET` | `/api/auth/me/` | Authenticated | Current user summary (`role`, `customer_id`, etc.) |
+| `GET` | `/api/auth/session-info/` | Authenticated | Session summary with active policies & unread alert counts |
 | `POST` | `/api/auth/change-password/` | Authenticated | Verify current password & set new password |
 | `POST` | `/api/auth/password-reset/request/` | Public | Local demo password reset token generator |
 | `POST` | `/api/auth/password-reset/confirm/` | Public | Confirm local reset token & update password |
@@ -34,6 +35,7 @@
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/insurance/categories/` | Public | List active categories (`HEALTH`, `LIFE`, `VEHICLE`, `PROPERTY`) |
+| `GET` | `/api/insurance/categories/<code_or_id>/` | Public | Retrieve single category details by code or ID |
 | `GET` | `/api/insurance/products/` | Public | Search/filter products (`?category=HEALTH&search=...`) |
 | `POST` | `/api/insurance/products/` | Admin | Create new insurance product |
 | `GET` | `/api/insurance/products/<id>/` | Public | Detailed coverage, exclusions, and eligibility rules |
@@ -52,6 +54,7 @@
 | `POST` | `/api/policies/<id>/cancel/` | Owner / Admin | Cancel `PENDING_PAYMENT` policy (or admin cancel any policy) |
 | `POST` | `/api/policies/<id>/renew/` | Customer | Generate renewal quote and pending renewal invoice |
 | `GET` | `/api/policies/admin/` | Admin | List/search all policies |
+| `GET` | `/api/policies/admin/export-csv/` | Admin | Export filtered policies directly as CSV |
 | `POST` | `/api/policies/admin/check-renewals/` | Admin | Mark expired policies & emit 30-day renewal reminders |
 | `GET` / `PATCH` | `/api/policies/admin/<id>/` | Admin | Update policy status or dates |
 
@@ -60,6 +63,7 @@
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/premiums/calculate/` | Public / Customer | Category-specific illustrative calculation + itemized breakdown |
+| `POST` | `/api/premiums/compare-tiers/` | Public / Customer | Side-by-side quote comparison across BASIC, STANDARD, COMPREHENSIVE |
 | `GET` | `/api/premiums/history/` | Customer | Customer's persisted calculation history |
 
 ## 6. Simulated Payments (`/api/payments/`)
@@ -71,6 +75,7 @@
 | `GET` | `/api/payments/<id>/receipt/` | Owner / Admin | Demonstration transaction receipt |
 | `GET` | `/api/payments/<id>/receipt-pdf/` | Owner / Admin | Download Cash-Free Simulated Payment Receipt PDF |
 | `GET` | `/api/payments/admin/` | Admin | Searchable payment ledger |
+| `GET` | `/api/payments/admin/summary/` | Admin | Transaction totals, success rate %, and method breakdown |
 
 ## 7. Claims & Documents (`/api/claims/`)
 
@@ -80,6 +85,7 @@
 | `POST` | `/api/claims/submit/` | Customer | Submit claim (`multipart/form-data` or JSON); runs advisory fraud check |
 | `GET` | `/api/claims/<id>/` | Owner / Admin | Retrieve claim details (`status_history` included) |
 | `GET` | `/api/claims/<id>/timeline/` | Owner / Admin | Immutable timestamped claim transition history |
+| `POST` | `/api/claims/<id>/withdraw/` | Customer | Withdraw a `Submitted` claim before review begins |
 | `POST` | `/api/claims/<id>/documents/` | Customer | Upload additional evidence (`.pdf`, `.png`, `.jpg`, `.jpeg`, <= 5 MB) |
 | `GET` | `/api/claims/documents/<doc_id>/download/` | Owner / Admin | Restricted authenticated file download |
 | `GET` | `/api/claims/admin/` | Admin | Filterable claims queue with latest advisory fraud alert |
@@ -93,6 +99,7 @@
 | `POST` | `/api/intelligence/risk/what-if/` | Public / Auth | Compare baseline vs mitigated risk factors locally |
 | `GET` | `/api/intelligence/risk-assessments/` | Auth (scoped) | View persisted risk assessments |
 | `GET` | `/api/intelligence/fraud-alerts/` | Admin | List advisory fraud alerts (`?status=&severity=`) |
+| `GET` | `/api/intelligence/fraud-rules/` | Admin | Transparent catalog of local fraud rules and weights |
 | `PATCH` | `/api/intelligence/fraud-alerts/<id>/` | Admin | Triage alert (`ACKNOWLEDGED`, `DISMISSED`, `ESCALATED`) |
 | `POST` | `/api/intelligence/models/retrain/` | Admin | Retrain & evaluate local models on synthetic datasets |
 | `GET` | `/api/intelligence/models/metrics/` | Admin | Return holdout evaluation metrics (MAE, RMSE, R2, F1, Accuracy) |
@@ -102,6 +109,7 @@
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/notifications/` | Authenticated | List in-app notifications (`?unread=true`) |
+| `GET` | `/api/notifications/unread-count/` | Authenticated | Lightweight unread notification count |
 | `POST` | `/api/notifications/<id>/read/` | Owner | Mark notification read |
 | `POST` | `/api/notifications/read-all/` | Authenticated | Mark all notifications read |
 | `GET` | `/api/analytics/dashboard/` | Admin | Live KPIs, category distribution, claim status breakdown, open alerts |

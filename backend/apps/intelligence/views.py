@@ -194,3 +194,25 @@ class RiskWhatIfSimulatorView(APIView):
                 'is_advisory': True,
             }
         )
+
+
+class FraudRulesCatalogView(APIView):
+    """Documents all transparent baseline fraud detection rules for admin explainability."""
+
+    permission_classes = [permissions.IsAuthenticated, IsAdminRole]
+
+    def get(self, request):
+        return Response(
+            {
+                'is_advisory': True,
+                'rules': [
+                    {'code': 'EXCEEDS_COVERAGE', 'severity': 'CRITICAL', 'weight': 45, 'trigger': 'Claim amount > policy coverage limit'},
+                    {'code': 'UNUSUAL_HIGH_CLAIM_RATIO', 'severity': 'HIGH', 'weight': 26, 'trigger': 'Claim amount >= 75% of sum insured'},
+                    {'code': 'EARLY_CLAIM_AFTER_INCEPTION', 'severity': 'MEDIUM', 'weight': 22, 'trigger': 'Incident within 14 days of policy start'},
+                    {'code': 'HIGH_CLAIM_FREQUENCY_30D', 'severity': 'HIGH', 'weight': 25, 'trigger': '2+ prior claims submitted in last 30 days'},
+                    {'code': 'REPEATED_CLAIMS_HISTORY', 'severity': 'MEDIUM', 'weight': 16, 'trigger': '3+ cumulative prior claims on customer record'},
+                    {'code': 'DUPLICATE_CLAIM_PATTERN', 'severity': 'HIGH', 'weight': 35, 'trigger': 'Identical policy, amount, or incident date pattern'},
+                    {'code': 'POLICY_CLAIM_INCONSISTENCY', 'severity': 'HIGH', 'weight': 30, 'trigger': 'Incident date outside active policy coverage window'},
+                ],
+            }
+        )

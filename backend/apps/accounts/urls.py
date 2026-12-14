@@ -10,6 +10,7 @@ from apps.accounts.views import (
     PasswordResetConfirmView,
     PasswordResetRequestView,
     RegisterView,
+    SessionInfoView,
 )
 
 urlpatterns = [
@@ -19,6 +20,7 @@ urlpatterns = [
     path('logout/', LogoutView.as_view(), name='auth-logout'),
     path('refresh/', TokenRefreshView.as_view(), name='auth-refresh'),
     path('me/', MeView.as_view(), name='auth-me'),
+    path('session-info/', SessionInfoView.as_view(), name='auth-session-info'),
     path('change-password/', ChangePasswordView.as_view(), name='auth-change-password'),
     path('password-reset/request/', PasswordResetRequestView.as_view(), name='auth-password-reset-request'),
     path('password-reset/confirm/', PasswordResetConfirmView.as_view(), name='auth-password-reset-confirm'),

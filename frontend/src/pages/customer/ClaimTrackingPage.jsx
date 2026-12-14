@@ -59,6 +59,17 @@ export default function ClaimTrackingPage() {
     }
   };
 
+  const handleWithdraw = async (claimId) => {
+    setError('');
+    try {
+      await api.post(`/claims/${claimId}/withdraw/`, { reason: 'Customer withdrew claim before review' });
+      setUploadMsg('Claim withdrawn successfully.');
+      loadClaims();
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to withdraw claim.'));
+    }
+  };
+
   return (
     <PortalLayout role="CUSTOMER">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
@@ -173,17 +184,24 @@ export default function ClaimTrackingPage() {
                   )}
                 </div>
 
-                {!['Rejected', 'Settled'].includes(c.status) && (
-                  <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
-                    <Upload size={13} /> Add Document
-                    <input
-                      type="file"
-                      hidden
-                      accept=".pdf,.png,.jpg,.jpeg"
-                      onChange={(e) => handleUploadExtra(c.id, e.target.files?.[0])}
-                    />
-                  </label>
-                )}
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {c.status === 'Submitted' && (
+                    <button type="button" className="btn btn-outline btn-sm" onClick={() => handleWithdraw(c.id)}>
+                      Withdraw Claim
+                    </button>
+                  )}
+                  {!['Rejected', 'Settled'].includes(c.status) && (
+                    <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
+                      <Upload size={13} /> Add Document
+                      <input
+                        type="file"
+                        hidden
+                        accept=".pdf,.png,.jpg,.jpeg"
+                        onChange={(e) => handleUploadExtra(c.id, e.target.files?.[0])}
+                      />
+                    </label>
+                  )}
+                </div>
               </div>
             </div>
           ))}

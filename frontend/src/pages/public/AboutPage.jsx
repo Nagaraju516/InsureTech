@@ -1,7 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PublicLayout } from '../../components/Layout';
 
+const FAQS = [
+  {
+    q: 'Does InsureTech use any paid or external AI API keys?',
+    a: 'No. All premium calculations, risk scoring, fraud detection, simulated payments, and notifications run 100% locally with zero external API keys.',
+  },
+  {
+    q: 'Can AI automatically approve or reject my insurance claim?',
+    a: 'Never. Local ML and rule-based fraud alerts are strictly advisory decision support for authorized human administrators.',
+  },
+  {
+    q: 'Are real credit card or bank details collected during checkout?',
+    a: 'No. The simulated payment gateway is cash-free and explicitly rejects any real card fields.',
+  },
+];
+
 export default function AboutPage() {
+  const [openIdx, setOpenIdx] = useState(0);
   return (
     <PublicLayout>
       <div className="container" style={{ padding: '40px 20px' }}>
@@ -52,6 +68,24 @@ export default function AboutPage() {
               without external SMTP services.
             </li>
           </ul>
+        </div>
+
+        <div className="card" style={{ marginTop: 20 }}>
+          <h2 style={{ marginTop: 0, color: 'var(--navy-900)' }}>Frequently Asked Questions</h2>
+          <div style={{ display: 'grid', gap: 10 }}>
+            {FAQS.map((item, idx) => (
+              <div key={idx} style={{ border: '1px solid var(--slate-200)', borderRadius: 8, padding: 12 }}>
+                <button
+                  type="button"
+                  onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)}
+                  style={{ background: 'none', border: 'none', fontWeight: 700, color: 'var(--navy-900)', cursor: 'pointer', width: '100%', textAlign: 'left', fontSize: '0.96rem', padding: 0 }}
+                >
+                  {item.q}
+                </button>
+                {openIdx === idx && <p style={{ margin: '8px 0 0', color: 'var(--slate-600)', fontSize: '0.9rem' }}>{item.a}</p>}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </PublicLayout>

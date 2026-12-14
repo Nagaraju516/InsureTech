@@ -51,9 +51,14 @@ export default function CategoriesPage() {
                     {cat.claim_requirements_summary}
                   </p>
                 </div>
-                <Link to={`/policies?category=${cat.code}`} className="btn btn-primary btn-sm">
-                  Browse {cat.name} Plans
-                </Link>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <Link to={`/policies?category=${cat.code}`} className="btn btn-primary btn-sm">
+                    Browse {cat.name} Plans
+                  </Link>
+                  <Link to={`/calculator?category=${cat.code}`} className="btn btn-outline btn-sm">
+                    Quick Quote Calculator
+                  </Link>
+                </div>
               </div>
             ))}
           </div>

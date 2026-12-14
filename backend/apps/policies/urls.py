@@ -1,6 +1,7 @@
 from django.urls import path
 from apps.policies.views import (
     AdminPolicyDetailUpdateView,
+    AdminPolicyExportCsvView,
     AdminPolicyListView,
     AdminRenewalExpirySweepView,
     MyPolicyListView,
@@ -22,6 +23,7 @@ urlpatterns = [
     path('<int:pk>/renew/', PolicyRenewView.as_view(), name='policy-renew'),
     path('<int:pk>/status/', AdminPolicyDetailUpdateView.as_view(), name='policy-admin-status'),
     path('admin/', AdminPolicyListView.as_view(), name='admin-policy-list'),
+    path('admin/export-csv/', AdminPolicyExportCsvView.as_view(), name='admin-policy-export-csv'),
     path('admin/check-renewals/', AdminRenewalExpirySweepView.as_view(), name='admin-policy-check-renewals'),
     path('admin/<int:pk>/', AdminPolicyDetailUpdateView.as_view(), name='admin-policy-detail'),
 ]

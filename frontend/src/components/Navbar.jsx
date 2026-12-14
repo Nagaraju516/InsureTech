@@ -1,11 +1,24 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Bell, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 
-export function Navbar({ unreadCount = 0 }) {
+export function Navbar({ unreadCount: propUnread }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [fetchedUnread, setFetchedUnread] = useState(0);
+
+  useEffect(() => {
+    if (propUnread === undefined && user?.role === 'CUSTOMER') {
+      api
+        .get('/notifications/unread-count/')
+        .then((res) => setFetchedUnread(res.data?.unread_count || 0))
+        .catch(() => {});
+    }
+  }, [propUnread, user]);
+
+  const unreadCount = propUnread !== undefined ? propUnread : fetchedUnread;
 
   const handleLogout = async () => {
     await logout();

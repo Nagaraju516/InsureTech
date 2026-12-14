@@ -140,6 +140,27 @@ class MeView(APIView):
         return Response(UserSummarySerializer(request.user).data)
 
 
+class SessionInfoView(APIView):
+    """Returns authenticated session summary including active policy and unread alert counts."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        unread_count = user.notifications.filter(is_read=False).count()
+        active_policies = 0
+        customer = getattr(user, 'customer_profile', None)
+        if customer:
+            active_policies = customer.policies.filter(status='ACTIVE').count()
+        return Response(
+            {
+                'user': UserSummarySerializer(user).data,
+                'unread_notifications': unread_count,
+                'active_policies': active_policies,
+            }
+        )
+
+
 class ChangePasswordView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 

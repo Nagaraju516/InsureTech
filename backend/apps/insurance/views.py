@@ -24,6 +24,24 @@ class InsuranceCategoryListView(generics.ListAPIView):
         return qs.order_by('id')
 
 
+class InsuranceCategoryDetailView(APIView):
+    """Retrieve a single insurance category by numeric ID or category code (e.g. HEALTH)."""
+
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request, code_or_id):
+        qs = InsuranceCategory.objects.annotate(
+            product_count=Count('products', filter=Q(products__is_active=True))
+        )
+        if str(code_or_id).isdigit():
+            cat = qs.filter(pk=int(code_or_id)).first()
+        else:
+            cat = qs.filter(code__iexact=str(code_or_id).strip()).first()
+        if not cat:
+            return Response({'detail': 'Insurance category not found.'}, status=status.HTTP_404_NOT_FOUND)
+        return Response(InsuranceCategorySerializer(cat).data)
+
+
 class InsuranceProductListCreateView(generics.ListCreateAPIView):
     serializer_class = InsuranceProductSerializer
     search_fields = ['name', 'product_code', 'sub_type', 'summary', 'category__name']
