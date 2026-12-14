@@ -127,7 +127,14 @@ export default function MyPoliciesPage() {
                     </td>
                     <td>{formatCurrency(p.coverage_amount)}</td>
                     <td>{formatCurrency(p.premium_amount)}</td>
-                    <td style={{ fontSize: '0.84rem' }}>{p.start_date} → {p.end_date}</td>
+                    <td style={{ fontSize: '0.84rem' }}>
+                      <div>{p.start_date} → {p.end_date}</div>
+                      {p.status === 'ACTIVE' && p.days_until_expiry != null && p.days_until_expiry <= 30 && p.days_until_expiry >= 0 && (
+                        <span className="badge badge-warning" style={{ marginTop: 4 }}>
+                          Expires in {p.days_until_expiry}d
+                        </span>
+                      )}
+                    </td>
                     <td><StatusBadge status={p.status} /></td>
                     <td>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
