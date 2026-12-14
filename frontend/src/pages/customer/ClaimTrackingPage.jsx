@@ -134,6 +134,20 @@ export default function ClaimTrackingPage() {
                 })}
               </div>
 
+              {(c.status_history || []).length > 0 && (
+                <div style={{ background: 'var(--slate-50)', padding: 10, borderRadius: 8, marginBottom: 12, fontSize: '0.83rem' }}>
+                  <strong>Audit Timeline:</strong>
+                  <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                    {c.status_history.map((h) => (
+                      <li key={h.id}>
+                        <strong>{h.status}</strong> ({new Date(h.created_at).toLocaleString()} · {h.changed_by_username})
+                        {h.remarks ? ` — ${h.remarks}` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {c.admin_remarks && (
                 <div className="alert alert-info" style={{ marginBottom: 12 }}>
                   <strong>Administrator Remarks:</strong> {c.admin_remarks}

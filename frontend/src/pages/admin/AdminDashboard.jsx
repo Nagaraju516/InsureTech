@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PortalLayout } from '../../components/Layout';
-import { HorizontalBarChart, StatusBadge, formatCurrency } from '../../components/Charts';
+import { DonutChart, HorizontalBarChart, StatusBadge, formatCurrency } from '../../components/Charts';
 import api from '../../services/api';
 
 export default function AdminDashboard() {
@@ -98,12 +98,11 @@ export default function AdminDashboard() {
           </div>
 
           <div className="grid-2" style={{ marginBottom: 20 }}>
-            <HorizontalBarChart
+            <DonutChart
               title="Policies by Insurance Category"
               items={data?.category_distribution || []}
               labelKey="category_name"
               valueKey="policy_count"
-              color="#0b1f3a"
             />
             <HorizontalBarChart
               title="Claims by Workflow Status"

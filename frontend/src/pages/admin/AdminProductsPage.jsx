@@ -8,6 +8,7 @@ export default function AdminProductsPage() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
   const [error, setError] = useState('');
   const [msg, setMsg] = useState('');
 
@@ -80,6 +81,27 @@ export default function AdminProductsPage() {
   const toggleProduct = async (id) => {
     await api.post(`/insurance/products/${id}/toggle-active/`);
     loadData();
+  };
+
+  const handleEditSave = async (e) => {
+    e.preventDefault();
+    setError('');
+    setMsg('');
+    try {
+      await api.patch(`/insurance/products/${editingProduct.id}/`, {
+        name: editingProduct.name,
+        sub_type: editingProduct.sub_type,
+        summary: editingProduct.summary,
+        min_coverage_amount: editingProduct.min_coverage_amount,
+        max_coverage_amount: editingProduct.max_coverage_amount,
+        base_rate_percent: editingProduct.base_rate_percent,
+      });
+      setEditingProduct(null);
+      setMsg('Insurance product updated successfully.');
+      loadData();
+    } catch (err) {
+      setError(extractApiError(err));
+    }
   };
 
   return (
@@ -184,14 +206,59 @@ export default function AdminProductsPage() {
                   <td>{p.base_rate_percent}%</td>
                   <td><StatusBadge status={p.is_active ? 'ACTIVE' : 'CANCELLED'} /></td>
                   <td>
-                    <button type="button" className="btn btn-outline btn-sm" onClick={() => toggleProduct(p.id)}>
-                      {p.is_active ? 'Deactivate' : 'Activate'}
-                    </button>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingProduct({ ...p })}>
+                        Edit
+                      </button>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => toggleProduct(p.id)}>
+                        {p.is_active ? 'Deactivate' : 'Activate'}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {editingProduct && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Edit Product">
+          <div className="modal-panel">
+            <h2 style={{ marginTop: 0 }}>Edit Product ({editingProduct.product_code})</h2>
+            <form onSubmit={handleEditSave}>
+              <div className="form-group">
+                <label className="form-label">Product Name</label>
+                <input className="form-control" required value={editingProduct.name} onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Sub-Type</label>
+                <input className="form-control" required value={editingProduct.sub_type} onChange={(e) => setEditingProduct({ ...editingProduct, sub_type: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Summary</label>
+                <textarea className="form-control" rows={2} required value={editingProduct.summary} onChange={(e) => setEditingProduct({ ...editingProduct, summary: e.target.value })} />
+              </div>
+              <div className="grid-3">
+                <div className="form-group">
+                  <label className="form-label">Min Coverage</label>
+                  <input type="number" className="form-control" required value={editingProduct.min_coverage_amount} onChange={(e) => setEditingProduct({ ...editingProduct, min_coverage_amount: e.target.value })} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Max Coverage</label>
+                  <input type="number" className="form-control" required value={editingProduct.max_coverage_amount} onChange={(e) => setEditingProduct({ ...editingProduct, max_coverage_amount: e.target.value })} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Base Rate (%)</label>
+                  <input type="number" step="0.01" className="form-control" required value={editingProduct.base_rate_percent} onChange={(e) => setEditingProduct({ ...editingProduct, base_rate_percent: e.target.value })} />
+                </div>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <button type="button" className="btn btn-outline" onClick={() => setEditingProduct(null)}>Cancel</button>
+                <button type="submit" className="btn btn-teal">Save Changes</button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </PortalLayout>

@@ -39,7 +39,15 @@ class HealthCheckView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        return Response({'status': 'ok', 'service': 'insuretech-backend'})
+        payload = {'status': 'ok', 'service': 'insuretech-backend'}
+        if request.query_params.get('deep', '').lower() in ('1', 'true'):
+            from django.db import connection
+
+            with connection.cursor() as cursor:
+                cursor.execute('SELECT 1')
+                cursor.fetchone()
+            payload['database'] = 'connected'
+        return Response(payload)
 
 
 class RegisterView(APIView):

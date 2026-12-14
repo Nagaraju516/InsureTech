@@ -10,6 +10,7 @@ export default function PremiumCalculatorPage() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
+  const [history, setHistory] = useState([]);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -37,12 +38,22 @@ export default function PremiumCalculatorPage() {
     natural_disaster_zone: false,
   });
 
+  const loadHistory = () => {
+    if (user?.role === 'CUSTOMER') {
+      api
+        .get('/premiums/history/')
+        .then((res) => setHistory(res.data?.results || res.data || []))
+        .catch(() => {});
+    }
+  };
+
   useEffect(() => {
     api
       .get('/insurance/products/')
       .then((res) => setProducts(res.data?.results || res.data || []))
       .catch(() => {});
-  }, []);
+    loadHistory();
+  }, [user]);
 
   const filteredProducts = products.filter((p) => p.category_code === form.category_code);
 
@@ -65,6 +76,7 @@ export default function PremiumCalculatorPage() {
       };
       const res = await api.post('/premiums/calculate/', payload);
       setResult(res.data);
+      loadHistory();
     } catch (err) {
       setError(extractApiError(err, 'Premium calculation failed.'));
     } finally {
@@ -300,6 +312,40 @@ export default function PremiumCalculatorPage() {
             )}
           </div>
         </div>
+
+        {user?.role === 'CUSTOMER' && history.length > 0 && (
+          <div className="card" style={{ marginTop: 22 }}>
+            <h3 style={{ marginTop: 0, color: 'var(--navy-900)' }}>Saved Illustrative Quote History</h3>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Base Premium</th>
+                    <th>Loadings</th>
+                    <th>Discounts</th>
+                    <th>Sample Tax</th>
+                    <th>Final Premium</th>
+                    <th>Calculated On</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {history.slice(0, 8).map((item) => (
+                    <tr key={item.id}>
+                      <td><span className="badge badge-teal">{item.category_code}</span></td>
+                      <td>{formatCurrency(item.base_premium)}</td>
+                      <td>{formatCurrency(item.loading_amount)}</td>
+                      <td>{formatCurrency(item.discount_amount)}</td>
+                      <td>{formatCurrency(item.tax_amount)}</td>
+                      <td><strong>{formatCurrency(item.final_premium)}</strong></td>
+                      <td style={{ fontSize: '0.82rem' }}>{new Date(item.created_at).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
     </Wrapper>
   );
