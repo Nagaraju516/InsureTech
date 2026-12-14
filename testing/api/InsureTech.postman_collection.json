@@ -93,6 +93,18 @@
             },
             "url": "{{baseUrl}}/premiums/calculate/"
           }
+        },
+        {
+          "name": "Compare Premium Tiers",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_code\": \"HEALTH\", \"coverage_amount\": 500000, \"duration_years\": 2, \"customer_age\": 35}"
+            },
+            "url": "{{baseUrl}}/premiums/compare-tiers/"
+          }
         }
       ]
     },
