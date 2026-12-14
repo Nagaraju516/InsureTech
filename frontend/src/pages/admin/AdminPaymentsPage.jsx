@@ -5,15 +5,18 @@ import api from '../../services/api';
 
 export default function AdminPaymentsPage() {
   const [payments, setPayments] = useState([]);
+  const [summary, setSummary] = useState(null);
   const [statusFilter, setStatusFilter] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
     const q = statusFilter ? `?status=${statusFilter}` : '';
-    api
-      .get(`/payments/admin/${q}`)
-      .then((res) => setPayments(res.data?.results || res.data || []))
+    Promise.all([api.get(`/payments/admin/${q}`), api.get('/payments/admin/summary/')])
+      .then(([listRes, sumRes]) => {
+        setPayments(listRes.data?.results || listRes.data || []);
+        setSummary(sumRes.data);
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [statusFilter]);
@@ -28,6 +31,27 @@ export default function AdminPaymentsPage() {
           <option value="FAILED">Failed</option>
         </select>
       </div>
+
+      {summary && (
+        <div className="grid-4" style={{ marginBottom: 20 }}>
+          <div className="kpi-card">
+            <div className="kpi-label">Transactions</div>
+            <div className="kpi-value">{summary.total_transactions}</div>
+          </div>
+          <div className="kpi-card">
+            <div className="kpi-label">Success Rate</div>
+            <div className="kpi-value">{summary.success_rate_percent}%</div>
+          </div>
+          <div className="kpi-card">
+            <div className="kpi-label">Simulated Volume</div>
+            <div className="kpi-value" style={{ fontSize: '1.3rem' }}>{formatCurrency(summary.total_successful_volume)}</div>
+          </div>
+          <div className="kpi-card">
+            <div className="kpi-label">Failed Attempts</div>
+            <div className="kpi-value">{summary.failed_transactions}</div>
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <div className="card">Loading payment records...</div>
