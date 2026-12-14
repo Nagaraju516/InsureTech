@@ -39,11 +39,27 @@ export default function AdminPoliciesPage() {
     loadPolicies();
   };
 
+  const exportCsv = async () => {
+    const q = statusFilter ? `?status=${statusFilter}` : '';
+    const res = await api.get(`/policies/admin/export-csv/${q}`, { responseType: 'blob' });
+    const url = window.URL.createObjectURL(new Blob([res.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'insuretech_policies_export.csv');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  };
+
   return (
     <PortalLayout role="ADMIN">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
         <h1 style={{ margin: 0, color: 'var(--navy-900)' }}>Policy Management</h1>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-outline btn-sm" onClick={exportCsv}>
+            Export CSV
+          </button>
           <button type="button" className="btn btn-teal btn-sm" onClick={runRenewalSweep}>
             Run Expiry &amp; Renewal Sweep
           </button>
