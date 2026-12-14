@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 import secrets
 from django.db import transaction
+from django.db.models import Count, Sum
 from django.http import FileResponse
 from django.utils import timezone
 from rest_framework import generics, permissions, status
@@ -252,4 +253,39 @@ class PaymentReceiptPdfView(APIView):
             as_attachment=True,
             filename=f'{payment.receipt_number}.pdf',
             content_type='application/pdf',
+        )
+
+
+class AdminPaymentSummaryView(APIView):
+    """Returns simulated payment totals, success rate, and method breakdown for admins."""
+
+    permission_classes = [permissions.IsAuthenticated, IsAdminRole]
+
+    def get(self, request):
+        total = Payment.objects.count()
+        success_qs = Payment.objects.filter(status=Payment.Status.SUCCESS)
+        success_count = success_qs.count()
+        failed_count = Payment.objects.filter(status=Payment.Status.FAILED).count()
+        volume = success_qs.aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
+        by_method = list(
+            Payment.objects.values('payment_method')
+            .annotate(count=Count('id'), volume=Sum('amount'))
+            .order_by('-count')
+        )
+        return Response(
+            {
+                'total_transactions': total,
+                'successful_transactions': success_count,
+                'failed_transactions': failed_count,
+                'success_rate_percent': round((success_count / total) * 100, 2) if total else 0.0,
+                'total_successful_volume': str(volume),
+                'by_method': [
+                    {
+                        'payment_method': row['payment_method'],
+                        'count': row['count'],
+                        'volume': str(row['volume'] or Decimal('0.00')),
+                    }
+                    for row in by_method
+                ],
+            }
         )
