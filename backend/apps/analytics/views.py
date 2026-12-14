@@ -1,3 +1,4 @@
+from collections import defaultdict
 import csv
 from django.db import IntegrityError
 from django.db.models import Avg, Count, Q, Sum
@@ -5,6 +6,8 @@ from django.http import HttpResponse
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from ai_engine.training.evaluate_models import evaluate_local_models
 
 from apps.accounts.permissions import IsAdminRole
 from apps.analytics.models import AuditLog, PlatformRating
@@ -254,8 +257,11 @@ class PlatformRatingListCreateView(APIView):
 
         visible_qs = PlatformRating.objects.select_related('user').filter(is_moderated_hidden=False)
         reviewable_type = request.query_params.get('reviewable_type')
+        reviewable_id = request.query_params.get('reviewable_id')
         if reviewable_type:
             visible_qs = visible_qs.filter(reviewable_type=reviewable_type.upper())
+        if reviewable_id is not None and reviewable_id != '':
+            visible_qs = visible_qs.filter(reviewable_id=int(reviewable_id))
 
         avg_val = visible_qs.aggregate(avg=Avg('rating'))['avg']
         total = visible_qs.count()
@@ -269,6 +275,8 @@ class PlatformRatingListCreateView(APIView):
         list_qs = PlatformRating.objects.select_related('user')
         if reviewable_type:
             list_qs = list_qs.filter(reviewable_type=reviewable_type.upper())
+        if reviewable_id is not None and reviewable_id != '':
+            list_qs = list_qs.filter(reviewable_id=int(reviewable_id))
         if not (is_admin and include_mod):
             list_qs = list_qs.filter(is_moderated_hidden=False)
 
@@ -277,7 +285,7 @@ class PlatformRatingListCreateView(APIView):
             my_submitted = PlatformRating.objects.filter(
                 user=user,
                 reviewable_type=(reviewable_type or 'PLATFORM').upper(),
-                reviewable_id=0,
+                reviewable_id=int(reviewable_id) if (reviewable_id is not None and reviewable_id != '') else 0,
             ).exists()
 
         return Response(
@@ -347,3 +355,37 @@ class AdminRatingModerateView(APIView):
             request=request,
         )
         return Response(PlatformRatingSerializer(rating_obj).data)
+
+
+class AdminAnalyticsTrendsView(APIView):
+    """Provides monthly payment/claim trends, fraud severity counts, and local AI model metrics."""
+
+    permission_classes = [permissions.IsAuthenticated, IsAdminRole]
+
+    def get(self, request):
+        monthly_payments = defaultdict(float)
+        for pay in Payment.objects.filter(status=Payment.Status.SUCCESS):
+            dt = pay.paid_at or pay.created_at
+            monthly_payments[dt.strftime('%Y-%m')] += float(pay.amount)
+
+        monthly_claims = defaultdict(int)
+        for clm in Claim.objects.all():
+            monthly_claims[clm.created_at.strftime('%Y-%m')] += 1
+
+        severity_breakdown = [
+            {'severity': sev_val, 'count': FraudAlert.objects.filter(severity=sev_val).count()}
+            for sev_val, _ in FraudAlert.Severity.choices
+        ]
+
+        return Response(
+            {
+                'monthly_payments': [
+                    {'month': k, 'volume': round(v, 2)} for k, v in sorted(monthly_payments.items())
+                ],
+                'monthly_claims': [
+                    {'month': k, 'count': v} for k, v in sorted(monthly_claims.items())
+                ],
+                'fraud_severity_breakdown': severity_breakdown,
+                'local_model_metrics': evaluate_local_models(),
+            }
+        )

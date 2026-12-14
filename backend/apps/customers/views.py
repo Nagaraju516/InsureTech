@@ -84,6 +84,17 @@ class CustomerDashboardView(APIView):
             for c in claims[:5]
         ]
 
+        coverage_by_category = [
+            {
+                'category': row['product__category__code'],
+                'total_coverage': float(row['total_cov'] or 0),
+                'count': row['cnt'],
+            }
+            for row in policies.filter(status=Policy.Status.ACTIVE)
+            .values('product__category__code')
+            .annotate(total_cov=Sum('coverage_amount'), cnt=Count('id'))
+        ]
+
         return Response(
             {
                 'profile': CustomerProfileSerializer(customer).data,
@@ -106,6 +117,7 @@ class CustomerDashboardView(APIView):
                     'total_paid': str(total_paid),
                     'unread_notifications': unread_notifications,
                 },
+                'coverage_by_category': coverage_by_category,
                 'recent_policies': recent_policies,
                 'recent_claims': recent_claims,
             },
