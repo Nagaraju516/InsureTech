@@ -6,12 +6,15 @@ import api from '../../services/api';
 
 export default function AdminDashboard() {
   const [data, setData] = useState(null);
+  const [trends, setTrends] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api
-      .get('/analytics/dashboard/')
-      .then((res) => setData(res.data))
+    Promise.all([api.get('/analytics/dashboard/'), api.get('/analytics/trends/')])
+      .then(([dashRes, trendRes]) => {
+        setData(dashRes.data);
+        setTrends(trendRes.data);
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
@@ -110,6 +113,40 @@ export default function AdminDashboard() {
               color="#0d9488"
             />
           </div>
+
+          {trends && (
+            <div className="grid-2" style={{ marginBottom: 20 }}>
+              <HorizontalBarChart
+                title="Fraud Alerts by Severity"
+                items={trends.fraud_severity_breakdown || []}
+                labelKey="severity"
+                valueKey="count"
+                color="#d97706"
+              />
+              <div className="card">
+                <h3 style={{ marginTop: 0, color: 'var(--navy-900)' }}>Local AI/ML Holdout Evaluation</h3>
+                <p style={{ fontSize: '0.84rem', color: 'var(--slate-600)', marginTop: 0 }}>
+                  Engine: <strong>{trends.local_model_metrics?.backend}</strong>
+                </p>
+                <div className="grid-2">
+                  <div style={{ background: 'var(--slate-50)', padding: 12, borderRadius: 8 }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--slate-600)' }}>Risk Model (MAE / R²)</div>
+                    <strong>
+                      {trends.local_model_metrics?.risk_assessment_metrics?.mae} /{' '}
+                      {trends.local_model_metrics?.risk_assessment_metrics?.r2_score}
+                    </strong>
+                  </div>
+                  <div style={{ background: 'var(--slate-50)', padding: 12, borderRadius: 8 }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--slate-600)' }}>Fraud Model (Acc / F1)</div>
+                    <strong>
+                      {(Number(trends.local_model_metrics?.fraud_detection_metrics?.accuracy || 0) * 100).toFixed(1)}% /{' '}
+                      {trends.local_model_metrics?.fraud_detection_metrics?.f1_score}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
