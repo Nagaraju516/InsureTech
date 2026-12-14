@@ -1,0 +1,208 @@
+{
+  "info": {
+    "name": "InsureTech Local API Collection",
+    "description": "Zero-API-key internal REST API test collection for InsureTech (Django + DRF).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "customerToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "policyId", "value": "" },
+    { "key": "claimId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth & RBAC",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/health/" }
+        },
+        {
+          "name": "Customer Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('customerToken', json.access);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\": \"customer_demo\", \"password\": \"InsureUser#2026\"}" },
+            "url": "{{baseUrl}}/auth/login/"
+          }
+        },
+        {
+          "name": "Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('adminToken', json.access);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\": \"admin_demo\", \"password\": \"InsureAdmin#2026\"}" },
+            "url": "{{baseUrl}}/auth/login/"
+          }
+        },
+        {
+          "name": "Customer Blocked from Admin Dashboard (403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/analytics/dashboard/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Catalog & Premium Calculator",
+      "item": [
+        {
+          "name": "List Categories (4)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/insurance/categories/" }
+        },
+        {
+          "name": "List Products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/insurance/products/" }
+        },
+        {
+          "name": "Calculate Health Premium",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_code\": \"HEALTH\", \"coverage_amount\": 500000, \"duration_years\": 2, \"customer_age\": 35, \"family_members_count\": 2}"
+            },
+            "url": "{{baseUrl}}/premiums/calculate/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Policies & Simulated Payments",
+      "item": [
+        {
+          "name": "Purchase Health Policy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('policyId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"product_id\": 1, \"coverage_amount\": \"500000.00\", \"duration_years\": 1, \"coverage_tier\": \"STANDARD\"}"
+            },
+            "url": "{{baseUrl}}/policies/purchase/"
+          }
+        },
+        {
+          "name": "Simulate Payment Success",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"policy_id\": {{policyId}}, \"payment_method\": \"SIMULATED_UPI\", \"simulate_outcome\": \"SUCCESS\"}"
+            },
+            "url": "{{baseUrl}}/payments/simulate/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Claims, Fraud & Admin Analytics",
+      "item": [
+        {
+          "name": "Submit Claim",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Created 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('claimId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"policy_id\": {{policyId}}, \"claim_amount\": \"45000.00\", \"incident_date\": \"2026-12-14\", \"title\": \"Hospitalization Claim\", \"description\": \"Emergency admission and inpatient treatment bill.\"}"
+            },
+            "url": "{{baseUrl}}/claims/submit/"
+          }
+        },
+        {
+          "name": "Admin Fraud Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/intelligence/fraud-alerts/"
+          }
+        },
+        {
+          "name": "Admin Review Claim",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"Approved\", \"approved_amount\": \"45000.00\", \"admin_remarks\": \"Medical invoices verified.\"}"
+            },
+            "url": "{{baseUrl}}/claims/admin/{{claimId}}/review/"
+          }
+        },
+        {
+          "name": "Admin Dashboard Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/analytics/dashboard/"
+          }
+        }
+      ]
+    }
+  ]
+}
