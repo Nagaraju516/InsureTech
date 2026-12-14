@@ -13,7 +13,7 @@ InsureTech is a centralized, locally runnable, full-stack insurance management w
   - **Fraud Detection Engine**: Combines Scikit-learn Isolation Forest / Random Forest scoring (trained on synthetic claim data) with transparent rule-based heuristics to flag suspicious claims for human admin review.
 - **Simulated Cash-Free Payment Gateway**: Safe local transaction simulation with success/failure modes, transaction references, and receipts (never collects real card data).
 - **Customer Feedback & Ratings**: Genuine 1–10 rating and review module with distribution stats, duplicate protection, and admin moderation.
-- **Full Auditability**: In-app notifications and immutable admin audit logs.
+- **Full Auditability**: In-app notifications, immutable admin audit logs, PDF certificates & receipts, and [SECURITY.md](SECURITY.md).
 
 ## Project Structure
 
