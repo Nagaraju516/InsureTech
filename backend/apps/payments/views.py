@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 import secrets
 from django.db import transaction
+from django.http import FileResponse
 from django.utils import timezone
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
@@ -14,6 +15,7 @@ from apps.notifications.services import create_notification
 from apps.payments.models import Payment
 from apps.payments.serializers import PaymentSerializer, SimulatePaymentSerializer
 from apps.policies.models import Policy
+from apps.policies.pdf_utils import build_payment_receipt_pdf
 
 
 def _add_years(d: date, years: int) -> date:
@@ -227,3 +229,27 @@ class AdminPaymentListView(generics.ListAPIView):
         if status_filter:
             qs = qs.filter(status=status_filter.upper())
         return qs
+
+
+class PaymentReceiptPdfView(APIView):
+    """Downloadable PDF simulated payment receipt (owner or admin only)."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, pk):
+        payment = Payment.objects.select_related(
+            'policy', 'policy__product', 'customer__user'
+        ).filter(pk=pk).first()
+        if not payment:
+            return Response({'detail': 'Payment record not found.'}, status=status.HTTP_404_NOT_FOUND)
+        is_admin = getattr(request.user, 'is_admin_role', False)
+        if not (is_admin or payment.customer.user_id == request.user.id):
+            return Response({'detail': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+        pdf_buffer = build_payment_receipt_pdf(payment)
+        return FileResponse(
+            pdf_buffer,
+            as_attachment=True,
+            filename=f'{payment.receipt_number}.pdf',
+            content_type='application/pdf',
+        )

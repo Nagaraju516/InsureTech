@@ -12,6 +12,7 @@ Pillow>=10.0,<13.0
 pytest>=8.0,<10.0
 pytest-django>=4.8,<5.0
 requests>=2.31,<3.0
+reportlab>=4.0,<6.0
 # Optional for MySQL production database (requires MySQL client libraries):
 # mysqlclient>=2.2.4
 # PyMySQL>=1.1.1

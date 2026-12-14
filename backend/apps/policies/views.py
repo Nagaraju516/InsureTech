@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 import secrets
 from django.db import transaction
+from django.http import FileResponse
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -10,12 +11,14 @@ from apps.analytics.services import log_audit_event
 from apps.customers.models import Customer
 from apps.notifications.services import create_notification
 from apps.policies.models import Policy, PolicyHolder
+from apps.policies.pdf_utils import build_policy_certificate_pdf
 from apps.policies.serializers import (
     AdminPolicyUpdateSerializer,
     PolicyPurchaseSerializer,
     PolicyRenewSerializer,
     PolicySerializer,
 )
+from apps.policies.services import process_policy_renewals_and_expiries
 from apps.premiums.services import calculate_illustrative_premium
 
 
@@ -296,3 +299,84 @@ class AdminPolicyDetailUpdateView(generics.RetrieveUpdateAPIView):
             details={'policy_number': policy.policy_number, 'status': policy.status},
             request=self.request,
         )
+
+
+class PolicyCertificatePdfView(APIView):
+    """Downloadable PDF policy certificate (owner or admin only)."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, pk):
+        policy = Policy.objects.select_related(
+            'product', 'product__category', 'policy_holder', 'customer__user'
+        ).filter(pk=pk).first()
+        if not policy:
+            return Response({'detail': 'Policy not found.'}, status=status.HTTP_404_NOT_FOUND)
+        is_admin = getattr(request.user, 'is_admin_role', False)
+        if not (is_admin or policy.customer.user_id == request.user.id):
+            return Response({'detail': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+        pdf_buffer = build_policy_certificate_pdf(policy)
+        return FileResponse(
+            pdf_buffer,
+            as_attachment=True,
+            filename=f'{policy.policy_number}_certificate.pdf',
+            content_type='application/pdf',
+        )
+
+
+class PolicyCancelView(APIView):
+    """Allows customers to cancel PENDING_PAYMENT policies or admins to cancel any non-cancelled policy."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    @transaction.atomic
+    def post(self, request, pk):
+        policy = Policy.objects.select_related('customer__user').filter(pk=pk).first()
+        if not policy:
+            return Response({'detail': 'Policy not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        is_admin = getattr(request.user, 'is_admin_role', False)
+        is_owner = policy.customer.user_id == request.user.id
+        if not (is_admin or is_owner):
+            return Response({'detail': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+        if not is_admin and policy.status != Policy.Status.PENDING_PAYMENT:
+            return Response(
+                {'detail': 'Customers can only cancel policies that are PENDING_PAYMENT.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if policy.status == Policy.Status.CANCELLED:
+            return Response({'detail': 'Policy is already cancelled.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        reason = (request.data.get('reason') or 'Cancelled by user request').strip()
+        policy.status = Policy.Status.CANCELLED
+        meta = dict(policy.metadata or {})
+        meta['cancellation_reason'] = reason
+        policy.metadata = meta
+        policy.save(update_fields=['status', 'metadata', 'updated_at'])
+
+        create_notification(
+            user=policy.customer.user,
+            notification_type='POLICY',
+            title=f'Policy {policy.policy_number} Cancelled',
+            message=f'Policy {policy.policy_number} has been cancelled. Reason: {reason}',
+            link_url='/my-policies',
+        )
+        log_audit_event(
+            actor=request.user,
+            action='POLICY_CANCELLED',
+            entity_type='Policy',
+            entity_id=policy.id,
+            details={'policy_number': policy.policy_number, 'reason': reason},
+            request=request,
+        )
+        return Response(PolicySerializer(policy).data)
+
+
+class AdminRenewalExpirySweepView(APIView):
+    permission_classes = [permissions.IsAuthenticated, IsAdminRole]
+
+    def post(self, request):
+        window_days = int(request.data.get('window_days', 30))
+        summary = process_policy_renewals_and_expiries(actor=request.user, reminder_window_days=window_days)
+        return Response(summary)
