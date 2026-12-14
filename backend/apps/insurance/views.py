@@ -10,7 +10,7 @@ from apps.insurance.serializers import InsuranceCategorySerializer, InsurancePro
 
 
 class InsuranceCategoryListView(generics.ListAPIView):
-e    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.AllowAny]
     serializer_class = InsuranceCategorySerializer
     pagination_class = None
 

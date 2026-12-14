@@ -1,6 +1,6 @@
 from django.urls import path
 from apps.insurance.views import (
-oni    InsuranceCategoryListView,
+    InsuranceCategoryListView,
     InsuranceProductCompareView,
     InsuranceProductDetailView,
     InsuranceProductListCreateView,

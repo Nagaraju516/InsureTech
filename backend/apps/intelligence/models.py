@@ -6,7 +6,7 @@ from apps.policies.models import Policy
 
 
 class RiskAssessment(models.Model):
-ect    customer = models.ForeignKey(
+    customer = models.ForeignKey(
         Customer,
         on_delete=models.CASCADE,
         related_name='risk_assessments',
