@@ -11,6 +11,7 @@ export default function PremiumCalculatorPage() {
   const [searchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [history, setHistory] = useState([]);
+  const [tierComparison, setTierComparison] = useState([]);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -74,8 +75,12 @@ export default function PremiumCalculatorPage() {
         property_value: form.property_value ? Number(form.property_value) : null,
         building_age_years: Number(form.building_age_years),
       };
-      const res = await api.post('/premiums/calculate/', payload);
+      const [res, cmpRes] = await Promise.all([
+        api.post('/premiums/calculate/', payload),
+        api.post('/premiums/compare-tiers/', payload),
+      ]);
       setResult(res.data);
+      setTierComparison(cmpRes.data?.tiers || []);
       loadHistory();
     } catch (err) {
       setError(extractApiError(err, 'Premium calculation failed.'));
@@ -308,6 +313,20 @@ export default function PremiumCalculatorPage() {
                 <div className="alert alert-info" style={{ marginTop: 16, marginBottom: 0, fontSize: '0.82rem' }}>
                   {result.breakdown?.disclaimer}
                 </div>
+
+                {tierComparison.length > 0 && (
+                  <div style={{ marginTop: 16 }}>
+                    <strong style={{ fontSize: '0.85rem', color: 'var(--navy-900)' }}>3-Tier Quote Comparison:</strong>
+                    <div className="grid-3" style={{ marginTop: 8, gap: 8 }}>
+                      {tierComparison.map((t) => (
+                        <div key={t.tier} style={{ background: 'var(--slate-50)', padding: 10, borderRadius: 8, fontSize: '0.82rem' }}>
+                          <div style={{ fontWeight: 700, color: 'var(--teal-600)' }}>{t.tier}</div>
+                          <div style={{ fontWeight: 800, color: 'var(--navy-900)', marginTop: 4 }}>{formatCurrency(t.final_premium)}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
