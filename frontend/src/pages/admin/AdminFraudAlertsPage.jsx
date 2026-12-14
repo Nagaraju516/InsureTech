@@ -6,6 +6,8 @@ import api, { extractApiError } from '../../services/api';
 
 export default function AdminFraudAlertsPage() {
   const [alerts, setAlerts] = useState([]);
+  const [fraudRules, setFraudRules] = useState([]);
+  const [showRules, setShowRules] = useState(false);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
   const [retrainMsg, setRetrainMsg] = useState('');
@@ -27,6 +29,13 @@ export default function AdminFraudAlertsPage() {
   useEffect(() => {
     loadAlerts();
   }, [statusFilter]);
+
+  useEffect(() => {
+    api
+      .get('/intelligence/fraud-rules/')
+      .then((res) => setFraudRules(res.data?.rules || []))
+      .catch(() => {});
+  }, []);
 
   const handleRetrain = async () => {
     setRetrainMsg('');
@@ -72,11 +81,37 @@ export default function AdminFraudAlertsPage() {
             <option value="ACKNOWLEDGED">Acknowledged</option>
             <option value="DISMISSED">Dismissed</option>
           </select>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setShowRules(!showRules)}>
+            {showRules ? 'Hide Rules' : 'Rule Reference'}
+          </button>
           <button type="button" className="btn btn-outline btn-sm" onClick={handleRetrain}>
             <RefreshCw size={14} /> Retrain Local ML
           </button>
         </div>
       </div>
+
+      {showRules && fraudRules.length > 0 && (
+        <div className="card" style={{ marginBottom: 18 }}>
+          <h3 style={{ marginTop: 0, color: 'var(--navy-900)' }}>Transparent Advisory Fraud Rules</h3>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Rule Code</th><th>Severity</th><th>Weight</th><th>Trigger Condition</th></tr>
+              </thead>
+              <tbody>
+                {fraudRules.map((r) => (
+                  <tr key={r.code}>
+                    <td><code>{r.code}</code></td>
+                    <td><StatusBadge status={r.severity} /></td>
+                    <td>+{r.weight}</td>
+                    <td>{r.trigger}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {retrainMsg && <div className="alert alert-success">{retrainMsg}</div>}
       {error && <div className="alert alert-error">{error}</div>}
