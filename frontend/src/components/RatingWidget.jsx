@@ -167,3 +167,5 @@ export function RatingWidget({ reviewableType = 'PLATFORM', reviewableId = 0, al
     </div>
   );
 }
+
+export default RatingWidget;
