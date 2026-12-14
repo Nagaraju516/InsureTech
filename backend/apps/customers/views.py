@@ -132,7 +132,7 @@ class AdminCustomerListView(generics.ListAPIView):
     ordering_fields = ['created_at', 'user__username']
 
     def get_queryset(self):
-        return (
+        qs = (
             Customer.objects.select_related('user')
             .annotate(
                 policies_count=Count('policies', distinct=True),
@@ -140,6 +140,10 @@ class AdminCustomerListView(generics.ListAPIView):
             )
             .order_by('-created_at')
         )
+        is_active_param = self.request.query_params.get('is_active')
+        if is_active_param is not None and is_active_param != '':
+            qs = qs.filter(user__is_active=(is_active_param.lower() in ('1', 'true')))
+        return qs
 
 
 class AdminCustomerDetailView(generics.RetrieveUpdateAPIView):
