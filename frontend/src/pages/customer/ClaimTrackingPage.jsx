@@ -117,6 +117,23 @@ export default function ClaimTrackingPage() {
 
               <p style={{ color: 'var(--slate-700)', margin: '12px 0' }}>{c.description}</p>
 
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+                {['Submitted', 'Under Review', 'Additional Information Required', c.status === 'Rejected' ? 'Rejected' : 'Approved', 'Settled'].map((step, sIdx) => {
+                  const order = ['Submitted', 'Under Review', 'Additional Information Required', c.status === 'Rejected' ? 'Rejected' : 'Approved', 'Settled'];
+                  const currentIdx = order.indexOf(c.status);
+                  const reached = currentIdx >= sIdx && !(c.status === 'Rejected' && step === 'Settled');
+                  return (
+                    <span
+                      key={step}
+                      className={`badge ${c.status === 'Rejected' && step === 'Rejected' ? 'badge-danger' : reached ? 'badge-teal' : ''}`}
+                      style={!reached ? { background: 'var(--slate-100)', color: 'var(--slate-400)' } : undefined}
+                    >
+                      {sIdx + 1}. {step}
+                    </span>
+                  );
+                })}
+              </div>
+
               {c.admin_remarks && (
                 <div className="alert alert-info" style={{ marginBottom: 12 }}>
                   <strong>Administrator Remarks:</strong> {c.admin_remarks}

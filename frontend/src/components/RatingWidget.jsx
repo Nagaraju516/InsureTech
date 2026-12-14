@@ -16,7 +16,7 @@ export function RatingWidget({ reviewableType = 'PLATFORM', reviewableId = 0, al
   const loadRatings = () => {
     setLoading(true);
     api
-      .get(`/analytics/ratings/?reviewable_type=${reviewableType}`)
+      .get(`/analytics/ratings/?reviewable_type=${reviewableType}&reviewable_id=${reviewableId}`)
       .then((res) => setSummary(res.data))
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -24,7 +24,7 @@ export function RatingWidget({ reviewableType = 'PLATFORM', reviewableId = 0, al
 
   useEffect(() => {
     loadRatings();
-  }, [reviewableType]);
+  }, [reviewableType, reviewableId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

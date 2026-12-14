@@ -8,6 +8,7 @@ export default function AdminPoliciesPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [loading, setLoading] = useState(true);
+  const [sweepMsg, setSweepMsg] = useState('');
 
   const loadPolicies = () => {
     setLoading(true);
@@ -30,11 +31,22 @@ export default function AdminPoliciesPage() {
     loadPolicies();
   };
 
+  const runRenewalSweep = async () => {
+    const res = await api.post('/policies/admin/check-renewals/', { window_days: 30 });
+    setSweepMsg(
+      `Sweep completed: ${res.data.expired_marked} expired, ${res.data.renewal_reminders_sent} renewal reminder(s) sent.`
+    );
+    loadPolicies();
+  };
+
   return (
     <PortalLayout role="ADMIN">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
         <h1 style={{ margin: 0, color: 'var(--navy-900)' }}>Policy Management</h1>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-teal btn-sm" onClick={runRenewalSweep}>
+            Run Expiry &amp; Renewal Sweep
+          </button>
           <select className="form-control" style={{ width: 170 }} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
             <option value="">All Categories</option>
             <option value="HEALTH">Health</option>
@@ -51,6 +63,8 @@ export default function AdminPoliciesPage() {
           </select>
         </div>
       </div>
+
+      {sweepMsg && <div className="alert alert-success">{sweepMsg}</div>}
 
       {loading ? (
         <div className="card">Loading policies...</div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { RefreshCw } from 'lucide-react';
+import { Download, RefreshCw, XCircle } from 'lucide-react';
 import { PortalLayout } from '../../components/Layout';
 import { StatusBadge, formatCurrency } from '../../components/Charts';
 import { PaymentModal } from '../../components/PaymentModal';
@@ -35,6 +35,33 @@ export default function MyPoliciesPage() {
       setRenewInfo({ policy: res.data.policy, amount: res.data.renewal_quote.amount });
     } catch (err) {
       setError(extractApiError(err, 'Unable to initiate renewal.'));
+    }
+  };
+
+  const handleDownloadCertificate = async (policy) => {
+    setError('');
+    try {
+      const res = await api.get(`/policies/${policy.id}/certificate/`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${policy.policy_number}_certificate.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to download policy certificate.'));
+    }
+  };
+
+  const handleCancelPolicy = async (policy) => {
+    setError('');
+    try {
+      await api.post(`/policies/${policy.id}/cancel/`, { reason: 'Customer cancelled before payment' });
+      loadPolicies();
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to cancel policy.'));
     }
   };
 
@@ -127,6 +154,14 @@ export default function MyPoliciesPage() {
                           <Link to={`/claims/new?policyId=${p.id}`} className="btn btn-primary btn-sm">
                             Claim
                           </Link>
+                        )}
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => handleDownloadCertificate(p)}>
+                          <Download size={13} /> PDF
+                        </button>
+                        {p.status === 'PENDING_PAYMENT' && (
+                          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleCancelPolicy(p)}>
+                            <XCircle size={13} /> Cancel
+                          </button>
                         )}
                       </div>
                     </td>
