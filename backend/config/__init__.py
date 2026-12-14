@@ -1,0 +1,1 @@
+# InsureTech Django configuration package
