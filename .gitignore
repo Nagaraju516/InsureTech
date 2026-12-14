@@ -46,6 +46,10 @@ yarn-error.log*
 .project
 .settings/
 
+# AI runtime artifacts (re-generated locally by train_models / seed_data)
+/ai_engine/models/*.json
+/ai_engine/models/*.pkl
+
 # IDE & OS
 .vscode/
 .idea/
