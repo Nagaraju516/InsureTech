@@ -10,7 +10,7 @@
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/auth/health/` | Public | Backend health check |
+| `GET` | `/api/auth/health/` | Public | Backend health check (`?deep=true` checks DB connectivity) |
 | `POST` | `/api/auth/register/` | Public | Register Customer account + profile, returns JWT tokens |
 | `POST` | `/api/auth/login/` | Public | Authenticate by username or email, returns JWT tokens |
 | `POST` | `/api/auth/logout/` | Authenticated | Blacklist refresh token & record audit event |
@@ -78,7 +78,8 @@
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/claims/my/` | Customer | Track own claims & documents |
 | `POST` | `/api/claims/submit/` | Customer | Submit claim (`multipart/form-data` or JSON); runs advisory fraud check |
-| `GET` | `/api/claims/<id>/` | Owner / Admin | Retrieve claim details |
+| `GET` | `/api/claims/<id>/` | Owner / Admin | Retrieve claim details (`status_history` included) |
+| `GET` | `/api/claims/<id>/timeline/` | Owner / Admin | Immutable timestamped claim transition history |
 | `POST` | `/api/claims/<id>/documents/` | Customer | Upload additional evidence (`.pdf`, `.png`, `.jpg`, `.jpeg`, <= 5 MB) |
 | `GET` | `/api/claims/documents/<doc_id>/download/` | Owner / Admin | Restricted authenticated file download |
 | `GET` | `/api/claims/admin/` | Admin | Filterable claims queue with latest advisory fraud alert |
