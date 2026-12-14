@@ -1,7 +1,8 @@
 from datetime import date, timedelta
+import csv
 import secrets
 from django.db import transaction
-from django.http import FileResponse
+from django.http import FileResponse, HttpResponse
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -380,3 +381,32 @@ class AdminRenewalExpirySweepView(APIView):
         window_days = int(request.data.get('window_days', 30))
         summary = process_policy_renewals_and_expiries(actor=request.user, reminder_window_days=window_days)
         return Response(summary)
+
+
+class AdminPolicyExportCsvView(APIView):
+    """Exports filtered policies directly as a CSV attachment for administrators."""
+
+    permission_classes = [permissions.IsAuthenticated, IsAdminRole]
+
+    def get(self, request):
+        qs = Policy.objects.select_related('customer__user', 'product__category').order_by('-created_at')
+        status_filter = request.query_params.get('status')
+        if status_filter:
+            qs = qs.filter(status=status_filter.upper())
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = 'attachment; filename="insuretech_policies_export.csv"'
+        writer = csv.writer(response)
+        writer.writerow(['Policy Number', 'Customer', 'Category', 'Product', 'Coverage', 'Premium', 'Status', 'Start Date', 'End Date'])
+        for p in qs:
+            writer.writerow([
+                p.policy_number,
+                p.customer.user.username,
+                p.product.category.code,
+                p.product.name,
+                str(p.coverage_amount),
+                str(p.premium_amount),
+                p.status,
+                p.start_date.isoformat(),
+                p.end_date.isoformat(),
+            ])
+        return response
