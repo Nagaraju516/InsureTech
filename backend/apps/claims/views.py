@@ -326,3 +326,41 @@ class ClaimTimelineView(APIView):
                 'timeline': ClaimStatusHistorySerializer(history, many=True).data,
             }
         )
+
+
+class ClaimWithdrawView(APIView):
+    """Allows customers to withdraw a Submitted claim before review begins."""
+
+    permission_classes = [permissions.IsAuthenticated, IsCustomerRole]
+
+    @transaction.atomic
+    def post(self, request, pk):
+        customer, _ = Customer.objects.get_or_create(user=request.user)
+        claim = Claim.objects.filter(pk=pk, customer=customer).first()
+        if not claim:
+            return Response({'detail': 'Claim not found.'}, status=status.HTTP_404_NOT_FOUND)
+        if claim.status != Claim.Status.SUBMITTED:
+            return Response(
+                {'detail': f'Only Submitted claims can be withdrawn (current: {claim.status}).'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        reason = (request.data.get('reason') or 'Withdrawn by customer').strip()
+        claim.status = Claim.Status.REJECTED
+        claim.admin_remarks = f'Withdrawn by customer: {reason}'
+        claim.approved_amount = 0
+        claim.save(update_fields=['status', 'admin_remarks', 'approved_amount', 'updated_at'])
+        ClaimStatusHistory.objects.create(
+            claim=claim,
+            status=Claim.Status.REJECTED,
+            remarks=claim.admin_remarks,
+            changed_by=request.user,
+        )
+        log_audit_event(
+            actor=request.user,
+            action='CLAIM_WITHDRAWN',
+            entity_type='Claim',
+            entity_id=claim.id,
+            details={'claim_reference': claim.claim_reference, 'reason': reason},
+            request=request,
+        )
+        return Response(ClaimSerializer(claim, context={'request': request}).data)
