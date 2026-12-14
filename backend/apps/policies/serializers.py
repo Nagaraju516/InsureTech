@@ -31,6 +31,7 @@ class PolicySerializer(serializers.ModelSerializer):
     customer_name = serializers.SerializerMethodField()
     customer_email = serializers.EmailField(source='customer.user.email', read_only=True)
     policy_holder = PolicyHolderSerializer(read_only=True)
+    days_until_expiry = serializers.SerializerMethodField()
 
     class Meta:
         model = Policy
@@ -52,6 +53,7 @@ class PolicySerializer(serializers.ModelSerializer):
             'coverage_tier',
             'start_date',
             'end_date',
+            'days_until_expiry',
             'status',
             'metadata',
             'created_at',
@@ -61,6 +63,9 @@ class PolicySerializer(serializers.ModelSerializer):
 
     def get_customer_name(self, obj):
         return obj.customer.user.get_full_name() or obj.customer.user.username
+
+    def get_days_until_expiry(self, obj):
+        return (obj.end_date - date.today()).days
 
 
 class PolicyPurchaseSerializer(serializers.Serializer):
