@@ -91,3 +91,54 @@ class MyPremiumCalculationsView(generics.ListAPIView):
     def get_queryset(self):
         customer, _ = Customer.objects.get_or_create(user=self.request.user)
         return PremiumCalculation.objects.filter(customer=customer).select_related('category', 'product')
+
+
+class ComparePremiumTiersView(APIView):
+    """Compare illustrative premiums across BASIC, STANDARD, and COMPREHENSIVE tiers."""
+
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        serializer = PremiumCalculateInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        product = data.get('product')
+        base_rate = product.base_rate_percent if product else None
+        extras = {
+            'family_members_count': data.get('family_members_count'),
+            'pre_existing_conditions': data.get('pre_existing_conditions'),
+            'smoker': data.get('smoker'),
+            'occupation_risk': data.get('occupation_risk'),
+            'critical_illness_rider': data.get('critical_illness_rider'),
+            'vehicle_type': data.get('vehicle_type'),
+            'vehicle_age_years': data.get('vehicle_age_years'),
+            'coverage_type': data.get('coverage_type'),
+            'no_claim_bonus_years': data.get('no_claim_bonus_years'),
+            'property_type': data.get('property_type'),
+            'property_value': str(data.get('property_value')) if data.get('property_value') else None,
+            'building_age_years': data.get('building_age_years'),
+            'fire_protection': data.get('fire_protection'),
+            'natural_disaster_zone': data.get('natural_disaster_zone'),
+        }
+        tiers = []
+        for tier in ('BASIC', 'STANDARD', 'COMPREHENSIVE'):
+            quote = calculate_illustrative_premium(
+                category_code=data['category_code'],
+                coverage_amount=data['coverage_amount'],
+                duration_years=data['duration_years'],
+                customer_age=data['customer_age'],
+                coverage_tier=tier,
+                base_rate_percent=base_rate,
+                extras=extras,
+            )
+            tiers.append(
+                {
+                    'tier': tier,
+                    'base_premium': str(quote['base_premium']),
+                    'loading_amount': str(quote['loading_amount']),
+                    'discount_amount': str(quote['discount_amount']),
+                    'tax_amount': str(quote['tax_amount']),
+                    'final_premium': str(quote['final_premium']),
+                }
+            )
+        return Response({'category_code': data['category_code'], 'tiers': tiers, 'is_illustrative': True})
