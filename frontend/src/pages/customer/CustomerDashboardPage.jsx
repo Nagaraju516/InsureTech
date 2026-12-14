@@ -4,6 +4,7 @@ import api from '../../services/api';
 import { PortalLayout } from '../../components/Layout';
 import StatusBadge from '../../components/StatusBadge';
 import RatingWidget from '../../components/RatingWidget';
+import { formatCurrency } from '../../components/Charts';
 
 export default function CustomerDashboardPage() {
   const [data, setData] = useState(null);
@@ -60,6 +61,23 @@ export default function CustomerDashboardPage() {
           <div className="kpi-value">{Number(stats.total_paid || 0).toLocaleString()}</div>
         </div>
       </div>
+
+      {(data?.coverage_by_category || []).length > 0 && (
+        <div className="card" style={{ marginBottom: 22 }}>
+          <h3 style={{ marginTop: 0, color: 'var(--navy-900)' }}>Active Sum Insured by Category</h3>
+          <div className="grid-4">
+            {data.coverage_by_category.map((item) => (
+              <div key={item.category} style={{ background: 'var(--slate-50)', padding: 12, borderRadius: 8 }}>
+                <span className="badge badge-teal">{item.category}</span>
+                <div style={{ fontWeight: 800, fontSize: '1.05rem', marginTop: 6, color: 'var(--navy-900)' }}>
+                  {formatCurrency(item.total_coverage)}
+                </div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--slate-600)' }}>{item.count} active policy(s)</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="grid-2">
         <div className="card">
