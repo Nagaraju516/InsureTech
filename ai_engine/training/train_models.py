@@ -44,10 +44,10 @@ def _encode_fraud_features(row: dict) -> list[float]:
 
 
 def train_all_local_models() -> dict:
-    """Train both underwriting risk & fraud models locally without external APIs."""
+    """Train both underwriting risk & fraud models locally without external APIs (80% train split)."""
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    risk_rows = generate_underwriting_dataset(n_samples=800, seed=42)
-    fraud_rows = generate_fraud_dataset(n_samples=800, seed=108)
+    risk_rows = generate_underwriting_dataset(n_samples=800, seed=42)[:640]
+    fraud_rows = generate_fraud_dataset(n_samples=800, seed=108)[:640]
 
     X_risk = np.array([_encode_risk_features(r) for r in risk_rows], dtype=np.float64)
     y_risk = np.array([r['risk_score'] for r in risk_rows], dtype=np.float64)
