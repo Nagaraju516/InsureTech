@@ -92,6 +92,11 @@ export default function RegisterPage() {
               <div className="form-group">
                 <label className="form-label" htmlFor="reg-pw">Password (min 8 chars) *</label>
                 <input id="reg-pw" type="password" minLength={8} className="form-control" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                {form.password && (
+                  <div style={{ fontSize: '0.78rem', marginTop: 4, color: form.password.length >= 12 && /[^A-Za-z0-9]/.test(form.password) ? 'var(--success)' : form.password.length >= 8 ? 'var(--warning)' : 'var(--danger)' }}>
+                    Strength: {form.password.length >= 12 && /[^A-Za-z0-9]/.test(form.password) ? 'Strong' : form.password.length >= 8 ? 'Moderate' : 'Too short'}
+                  </div>
+                )}
               </div>
               <div className="form-group">
                 <label className="form-label" htmlFor="reg-cpw">Confirm Password *</label>

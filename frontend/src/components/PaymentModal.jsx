@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, CreditCard, XCircle } from 'lucide-react';
 import api, { extractApiError } from '../services/api';
 import { formatCurrency } from './Charts';
@@ -9,6 +9,14 @@ export function PaymentModal({ policy, amountOverride, purpose = 'AUTO', onClose
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [receipt, setReceipt] = useState(null);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && onClose) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   if (!policy) return null;
 

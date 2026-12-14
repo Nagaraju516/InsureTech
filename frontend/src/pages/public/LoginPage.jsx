@@ -78,8 +78,32 @@ export default function LoginPage() {
 
           <div className="alert alert-info" style={{ marginTop: 18, marginBottom: 0, fontSize: '0.82rem' }}>
             <strong>Seeded Local Dev Accounts:</strong>
-            <div>Customer: <code>customer_demo</code> / <code>InsureUser#2026</code></div>
-            <div>Admin: <code>admin_demo</code> / <code>InsureAdmin#2026</code></div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, gap: 8 }}>
+              <span>Customer: <code>customer_demo</code></span>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  setUsername('customer_demo');
+                  setPassword('InsureUser#2026');
+                }}
+              >
+                Fill Customer
+              </button>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, gap: 8 }}>
+              <span>Admin: <code>admin_demo</code></span>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  setUsername('admin_demo');
+                  setPassword('InsureAdmin#2026');
+                }}
+              >
+                Fill Admin
+              </button>
+            </div>
           </div>
         </div>
       </div>
