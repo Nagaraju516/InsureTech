@@ -1,6 +1,7 @@
 from ai_engine.datasets.synthetic_generator import generate_fraud_dataset, generate_underwriting_dataset
 from ai_engine.fraud_detection.fraud_detector import evaluate_claim_fraud
 from ai_engine.prediction.risk_assessor import assess_underwriting_risk
+from ai_engine.training.evaluate_models import evaluate_local_models
 from ai_engine.training.train_models import train_all_local_models
 
 
@@ -11,8 +12,12 @@ def test_ai_engine_training_risk_and_fraud():
     assert len(fraud_data) == 100
 
     summary = train_all_local_models()
-    assert summary['risk_samples'] == 800
-    assert summary['fraud_samples'] == 800
+    assert summary['risk_samples'] == 640
+    assert summary['fraud_samples'] == 640
+
+    metrics = evaluate_local_models()
+    assert metrics['risk_assessment_metrics']['holdout_samples'] == 160
+    assert metrics['fraud_detection_metrics']['holdout_samples'] == 160
 
     low_risk = assess_underwriting_risk(
         age=28,
