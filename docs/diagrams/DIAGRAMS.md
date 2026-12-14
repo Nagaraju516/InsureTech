@@ -67,3 +67,19 @@ flowchart TD
     API -->|Event Alerts| NOTIF[In-App Notifications & Audit Logs]
     NOTIF --> DB
 ```
+
+## 4. Claim Workflow State Machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> Submitted: Customer Submits Claim + Advisory Fraud Check
+    Submitted --> Under_Review: Admin Opens Review
+    Submitted --> Rejected: Customer Withdraws Claim
+    Under_Review --> Additional_Information_Required: Admin Requests Evidence
+    Additional_Information_Required --> Under_Review: Customer Uploads Document
+    Under_Review --> Approved: Admin Approves with Remarks
+    Under_Review --> Rejected: Admin Rejects with Remarks
+    Approved --> Settled: Admin Marks Settled
+    Settled --> [*]
+    Rejected --> [*]
+```
