@@ -48,8 +48,11 @@
 | `GET` | `/api/policies/my/` | Customer | List customer's own policies (`?status=&category=`) |
 | `POST` | `/api/policies/purchase/` | Customer | Purchase policy with category-specific validation & auto Risk Assessment |
 | `GET` | `/api/policies/<id>/` | Owner / Admin | View single policy detail |
+| `GET` | `/api/policies/<id>/certificate/` | Owner / Admin | Download branded Policy Schedule & Certificate PDF |
+| `POST` | `/api/policies/<id>/cancel/` | Owner / Admin | Cancel `PENDING_PAYMENT` policy (or admin cancel any policy) |
 | `POST` | `/api/policies/<id>/renew/` | Customer | Generate renewal quote and pending renewal invoice |
 | `GET` | `/api/policies/admin/` | Admin | List/search all policies |
+| `POST` | `/api/policies/admin/check-renewals/` | Admin | Mark expired policies & emit 30-day renewal reminders |
 | `GET` / `PATCH` | `/api/policies/admin/<id>/` | Admin | Update policy status or dates |
 
 ## 5. Premium Calculator (`/api/premiums/`)
@@ -66,6 +69,7 @@
 | `POST` | `/api/payments/simulate/` | Customer | Cash-free simulation (`SUCCESS` or `FAILURE`); rejects real card fields |
 | `GET` | `/api/payments/my/` | Customer | Customer payment history |
 | `GET` | `/api/payments/<id>/receipt/` | Owner / Admin | Demonstration transaction receipt |
+| `GET` | `/api/payments/<id>/receipt-pdf/` | Owner / Admin | Download Cash-Free Simulated Payment Receipt PDF |
 | `GET` | `/api/payments/admin/` | Admin | Searchable payment ledger |
 
 ## 7. Claims & Documents (`/api/claims/`)
@@ -85,10 +89,12 @@
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/intelligence/risk/evaluate/` | Public / Auth | Run local underwriting risk model (0–100 score + factors) |
+| `POST` | `/api/intelligence/risk/what-if/` | Public / Auth | Compare baseline vs mitigated risk factors locally |
 | `GET` | `/api/intelligence/risk-assessments/` | Auth (scoped) | View persisted risk assessments |
 | `GET` | `/api/intelligence/fraud-alerts/` | Admin | List advisory fraud alerts (`?status=&severity=`) |
 | `PATCH` | `/api/intelligence/fraud-alerts/<id>/` | Admin | Triage alert (`ACKNOWLEDGED`, `DISMISSED`, `ESCALATED`) |
-| `POST` | `/api/intelligence/models/retrain/` | Admin | Retrain local models on synthetic datasets |
+| `POST` | `/api/intelligence/models/retrain/` | Admin | Retrain & evaluate local models on synthetic datasets |
+| `GET` | `/api/intelligence/models/metrics/` | Admin | Return holdout evaluation metrics (MAE, RMSE, R2, F1, Accuracy) |
 
 ## 9. Notifications, Analytics, Reports & Ratings (`/api/notifications/`, `/api/analytics/`)
 
@@ -98,6 +104,7 @@
 | `POST` | `/api/notifications/<id>/read/` | Owner | Mark notification read |
 | `POST` | `/api/notifications/read-all/` | Authenticated | Mark all notifications read |
 | `GET` | `/api/analytics/dashboard/` | Admin | Live KPIs, category distribution, claim status breakdown, open alerts |
+| `GET` | `/api/analytics/trends/` | Admin | Monthly payment/claim trends, fraud severity counts & AI metrics |
 | `GET` | `/api/analytics/reports/?report_type=policies&export=csv` | Admin | JSON or CSV reports (`policies`, `claims`, `payments`, `fraud`) |
 | `GET` | `/api/analytics/audit-logs/` | Admin | Query security & operational audit trail |
 | `GET` / `POST` | `/api/analytics/ratings/` | Public GET / Auth POST | 1–10 ratings summary & submission (duplicate-protected) |
