@@ -8,6 +8,7 @@ export default function AdminCustomersPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selected, setSelected] = useState(null);
 
   const loadCustomers = (q = '') => {
     setLoading(true);
@@ -87,14 +88,41 @@ export default function AdminCustomersPage() {
                   <td>{c.policies_count} policies · {c.claims_count} claims</td>
                   <td><StatusBadge status={c.is_active ? 'ACTIVE' : 'CANCELLED'} /></td>
                   <td>
-                    <button type="button" className="btn btn-outline btn-sm" onClick={() => toggleActive(c)}>
-                      {c.is_active ? 'Deactivate' : 'Activate'}
-                    </button>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setSelected(c)}>
+                        Details
+                      </button>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => toggleActive(c)}>
+                        {c.is_active ? 'Deactivate' : 'Activate'}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {selected && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Customer Profile Detail">
+          <div className="modal-panel">
+            <h2 style={{ marginTop: 0, color: 'var(--navy-900)' }}>
+              {selected.first_name} {selected.last_name} (@{selected.username})
+            </h2>
+            <div className="card" style={{ background: 'var(--slate-50)' }}>
+              <p><strong>Email:</strong> {selected.email}</p>
+              <p><strong>Phone:</strong> {selected.phone || '—'}</p>
+              <p><strong>Date of Birth:</strong> {selected.date_of_birth || '—'}</p>
+              <p><strong>Address:</strong> {[selected.address_line1, selected.city, selected.state, selected.postal_code].filter(Boolean).join(', ') || '—'}</p>
+              <p><strong>Occupation:</strong> {selected.occupation || '—'}</p>
+              <p><strong>Emergency Contact:</strong> {selected.emergency_contact || '—'}</p>
+              <p style={{ marginBottom: 0 }}><strong>Activity:</strong> {selected.policies_count} policies · {selected.claims_count} claims</p>
+            </div>
+            <div style={{ marginTop: 14, display: 'flex', justifyContent: 'flex-end' }}>
+              <button type="button" className="btn btn-primary" onClick={() => setSelected(null)}>Close</button>
+            </div>
+          </div>
         </div>
       )}
     </PortalLayout>
