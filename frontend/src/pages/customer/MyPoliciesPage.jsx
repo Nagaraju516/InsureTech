@@ -13,6 +13,7 @@ export default function MyPoliciesPage() {
   const [renewInfo, setRenewInfo] = useState(null);
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [query, setQuery] = useState('');
 
   const loadPolicies = () => {
     setLoading(true);
@@ -74,7 +75,16 @@ export default function MyPoliciesPage() {
             View policy details, activate pending policies via simulated payment, or renew coverage.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <input
+            type="text"
+            aria-label="Search policies"
+            className="form-control"
+            style={{ width: 210 }}
+            placeholder="Search policy # or product..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
           <select className="form-control" style={{ width: 180 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="">All Statuses</option>
             <option value="ACTIVE">Active</option>
@@ -110,7 +120,17 @@ export default function MyPoliciesPage() {
               </tr>
             </thead>
             <tbody>
-              {policies.map((p) => {
+              {policies
+                .filter((p) => {
+                  const q = query.trim().toLowerCase();
+                  if (!q) return true;
+                  return (
+                    (p.policy_number || '').toLowerCase().includes(q) ||
+                    (p.product_name || '').toLowerCase().includes(q) ||
+                    (p.category_code || '').toLowerCase().includes(q)
+                  );
+                })
+                .map((p) => {
                 const pendingRenewal = p.metadata?.pending_renewal;
                 return (
                   <tr key={p.id}>
