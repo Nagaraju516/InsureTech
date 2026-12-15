@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PublicLayout } from '../../components/Layout';
+import { formatCurrency } from '../../components/Charts';
 import api from '../../services/api';
 
 export default function CategoriesPage() {
@@ -38,6 +39,12 @@ export default function CategoriesPage() {
                   </span>
                 </div>
                 <h2 style={{ margin: '10px 0 8px', color: 'var(--navy-900)' }}>{cat.name}</h2>
+                {(cat.min_base_rate_percent != null || cat.max_coverage_limit != null) && (
+                  <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: '0.82rem', color: 'var(--teal-600)', fontWeight: 700, marginBottom: 8 }}>
+                    {cat.min_base_rate_percent != null && <span>From {cat.min_base_rate_percent}% base rate</span>}
+                    {cat.max_coverage_limit != null && <span>Up to {formatCurrency(cat.max_coverage_limit)} cover</span>}
+                  </div>
+                )}
                 <p style={{ color: 'var(--slate-700)' }}>{cat.description}</p>
                 <div style={{ background: 'var(--slate-50)', padding: 12, borderRadius: 8, marginBottom: 12 }}>
                   <strong style={{ fontSize: '0.84rem', color: 'var(--navy-900)' }}>Eligibility Rules:</strong>
