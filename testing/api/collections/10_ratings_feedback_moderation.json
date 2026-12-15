@@ -1,0 +1,84 @@
+{
+  "info": {
+    "name": "InsureTech - 10 Platform Ratings & Moderation",
+    "description": "Verifies genuine 1-10 rating submission, duplicate rating prevention, summary aggregation, and admin moderation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "customerToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "ratingId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Get Platform Ratings Summary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.test('Contains total_reviews & distribution', () => { pm.expect(d).to.have.property('total_reviews'); pm.expect(d).to.have.property('distribution'); });"
+            ]
+          }
+        }
+      ],
+      "request": { "method": "GET", "url": "{{baseUrl}}/analytics/ratings/" }
+    },
+    {
+      "name": "Submit Genuine 1-10 Rating",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created or 400 if duplicate', () => pm.expect([201, 400]).to.include(pm.response.code));",
+              "if (pm.response.code === 201) { pm.collectionVariables.set('ratingId', pm.response.json().id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"reviewable_type\": \"PLATFORM\", \"reviewable_id\": 1, \"rating\": 9, \"feedback\": \"Clean premium breakdown and transparent claim status timeline.\"}" },
+        "url": "{{baseUrl}}/analytics/ratings/submit/"
+      }
+    },
+    {
+      "name": "Reject Duplicate Rating From Same Customer (400)",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('400 Duplicate rejected', () => pm.response.to.have.status(400));"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"reviewable_type\": \"PLATFORM\", \"reviewable_id\": 1, \"rating\": 8, \"feedback\": \"Duplicate attempt should be blocked.\"}" },
+        "url": "{{baseUrl}}/analytics/ratings/submit/"
+      }
+    },
+    {
+      "name": "Admin Moderate Rating",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"is_moderated_hidden\": false, \"moderation_reason\": \"Reviewed and kept visible.\"}" },
+        "url": "{{baseUrl}}/analytics/ratings/{{ratingId}}/moderate/"
+      }
+    }
+  ]
+}
