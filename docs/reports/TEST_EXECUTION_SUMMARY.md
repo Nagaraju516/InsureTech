@@ -12,4 +12,7 @@
 
 ## 2. Verification Notes
 - All backend automated tests run strictly locally against an isolated Django test database with zero external API keys.
-- Selenium/TestNG execution requires `mvn` and Chrome installed on the workstation with both `:8000` and `:3000` running.
+- **Latest Full Backend Regression (`python -m pytest -q`)**: `89 passed in 489.16s (0:08:09)` (`System check identified no issues (0 silenced)`).
+- **Latest Frontend Production Build (`npm run build`)**: `✓ 1681 modules transformed`, `✓ built in 10.24s`.
+- **Postman Collections**: 10 modular v2.1 suites validated cleanly under `testing/api/collections/` alongside `InsureTech.postman_collection.json`.
+- Selenium/TestNG POM files and `testing/automation/testng.xml` suites are structured cleanly; full Maven execution requires Apache Maven (`mvn`) + Chrome on the workstation with both `:8000` and `:3000` running.

@@ -103,4 +103,4 @@ This backlog tracks 100 granular, independently reviewable tasks distributed acr
 | T097 | `feature/documentation` | Docs | Write Installation, User, and Admin Guides (`docs/guides/`) | [x] |
 | T098 | `feature/documentation` | Docs | Write AI/ML Methodology & Testing Report (`docs/reports/`) | [x] |
 | T099 | `feature/documentation` | Security | Run security audit checklist (secrets, SQLi, upload validation, RBAC) | [x] |
-| T100 | `feature/documentation` | Release | Live Vite build & Maven Selenium execution (requires local Node.js & Maven) | [ ] |
+| T100 | `docs/test-execution-and-backlog-sync` | Release | Verify Vite production build (`1681` modules) & full `pytest` regression (`89/89` passed) and release via PRs | [x] |

@@ -55,3 +55,8 @@ See [Installation Guide](docs/guides/INSTALLATION.md) for detailed Windows/Linux
 ## Disclaimer
 
 Premium formulas, tax rates, risk scores, and payment transactions are **illustrative demonstration implementations** for educational/intermediate engineering purposes and do not represent real insurer underwriting or live financial transactions.
+
+## Verification & Quality Status
+- **Backend Automated Tests (`pytest`)**: `89 passed` cleanly against local SQLite test DB (`python manage.py check`: `0` issues).
+- **Frontend Production Build (`vite build`)**: Built cleanly (`1681` modules transformed).
+- **API & UI Suites**: 10 modular Postman collections under `testing/api/collections/` and Selenium WebDriver + TestNG POM suite under `testing/automation/`.
