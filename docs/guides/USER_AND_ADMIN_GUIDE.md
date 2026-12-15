@@ -37,3 +37,11 @@
 5. **Reports, Moderation & Audit Logs (`/admin/reports`, `/admin/audit-logs`)**
    - Preview and export CSV reports (`policies`, `claims`, `payments`, `fraud`).
    - Moderate inappropriate customer ratings and audit every sensitive platform action.
+
+---
+
+## Part C: Troubleshooting & Operational Tips
+- **Claim Withdrawal**: Customers can withdraw a claim only while its status is `Submitted`; once an Admin moves it to `Under Review`, withdrawal is disabled.
+- **Profile Completeness**: Complete Phone, Date of Birth, Address, Occupation, and Emergency Contact in `/profile` to reach 100% profile completeness.
+- **Duplicate Ratings Prevention**: Each authenticated user may submit one 1–10 rating per reviewable item (`PLATFORM`, product, etc.); repeat submissions return `400 Bad Request`.
+- **CSV Formula Neutralization**: Exported CSV reports escape leading spreadsheet formula prefixes (`=`, `+`, `-`, `@`) cleanly.
