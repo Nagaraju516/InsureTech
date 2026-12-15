@@ -1,4 +1,4 @@
-from django.db.models import Count, Q
+from django.db.models import Count, Max, Min, Q
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -16,7 +16,9 @@ class InsuranceCategoryListView(generics.ListAPIView):
 
     def get_queryset(self):
         qs = InsuranceCategory.objects.annotate(
-            product_count=Count('products', filter=Q(products__is_active=True))
+            product_count=Count('products', filter=Q(products__is_active=True)),
+            min_base_rate_percent=Min('products__base_rate_percent', filter=Q(products__is_active=True)),
+            max_coverage_limit=Max('products__max_coverage_amount', filter=Q(products__is_active=True)),
         )
         user = self.request.user
         if not (user and user.is_authenticated and getattr(user, 'is_admin_role', False)):
@@ -31,7 +33,9 @@ class InsuranceCategoryDetailView(APIView):
 
     def get(self, request, code_or_id):
         qs = InsuranceCategory.objects.annotate(
-            product_count=Count('products', filter=Q(products__is_active=True))
+            product_count=Count('products', filter=Q(products__is_active=True)),
+            min_base_rate_percent=Min('products__base_rate_percent', filter=Q(products__is_active=True)),
+            max_coverage_limit=Max('products__max_coverage_amount', filter=Q(products__is_active=True)),
         )
         if str(code_or_id).isdigit():
             cat = qs.filter(pk=int(code_or_id)).first()
