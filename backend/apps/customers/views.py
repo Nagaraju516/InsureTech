@@ -143,6 +143,9 @@ class AdminCustomerListView(generics.ListAPIView):
         is_active_param = self.request.query_params.get('is_active')
         if is_active_param is not None and is_active_param != '':
             qs = qs.filter(user__is_active=(is_active_param.lower() in ('1', 'true')))
+        city = self.request.query_params.get('city', '').strip()
+        if city:
+            qs = qs.filter(city__icontains=city)
         return qs
 
 
