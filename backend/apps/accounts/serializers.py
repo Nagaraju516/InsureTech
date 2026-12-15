@@ -1,8 +1,10 @@
+import re
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 User = get_user_model()
+USERNAME_PATTERN = re.compile(r'^[A-Za-z0-9_.-]{3,150}$')
 
 
 class UserSummarySerializer(serializers.ModelSerializer):
@@ -44,6 +46,10 @@ class CustomerRegisterSerializer(serializers.Serializer):
 
     def validate_username(self, value):
         cleaned = value.strip()
+        if not USERNAME_PATTERN.match(cleaned):
+            raise serializers.ValidationError(
+                'Username must be 3-150 characters using letters, numbers, underscores, dots, or hyphens.'
+            )
         if User.objects.filter(username__iexact=cleaned).exists():
             raise serializers.ValidationError('This username is already taken.')
         return cleaned
