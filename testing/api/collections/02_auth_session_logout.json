@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "InsureTech - 02 Auth Session & Logout Blacklisting",
+    "description": "Verifies login, /auth/me/, /auth/session-info/, and JWT refresh blacklisting on logout.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Login Customer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login 200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.collectionVariables.set('accessToken', d.access);",
+              "pm.collectionVariables.set('refreshToken', d.refresh);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\": \"customer_demo\", \"password\": \"InsureUser#2026\"}" },
+        "url": "{{baseUrl}}/auth/login/"
+      }
+    },
+    {
+      "name": "Fetch Session Info",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Session Info 200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.test('Includes unread_notifications & active_policies', () => { pm.expect(d).to.have.property('unread_notifications'); pm.expect(d).to.have.property('active_policies'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/auth/session-info/"
+      }
+    },
+    {
+      "name": "Logout and Blacklist Refresh Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Logout 200', () => pm.response.to.have.status(200));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"refresh\": \"{{refreshToken}}\"}" },
+        "url": "{{baseUrl}}/auth/logout/"
+      }
+    },
+    {
+      "name": "Reject Refresh With Blacklisted Token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Blacklisted refresh rejected 401', () => pm.response.to.have.status(401));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"refresh\": \"{{refreshToken}}\"}" },
+        "url": "{{baseUrl}}/auth/refresh/"
+      }
+    }
+  ]
+}
