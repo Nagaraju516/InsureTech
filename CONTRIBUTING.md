@@ -39,3 +39,12 @@ Thank you for contributing to **InsureTech – Intelligent Insurance Management 
 - Include manual or automated test evidence in the PR description.
 - Never commit `.env` files, secrets, passwords, or PII.
 - Confirm zero external paid API keys or third-party billing dependencies.
+
+## Step-by-Step Local Verification Before Opening a PR
+1. Branch cleanly from `develop`:
+   `git checkout develop && git checkout -b feature/<short-topic>`
+2. Run backend checks and tests:
+   `cd backend && python manage.py check && pytest`
+3. Verify frontend production bundle builds cleanly:
+   `cd frontend && npm run build`
+4. Reference [CODE_REVIEW_GUIDELINES.md](docs/guides/CODE_REVIEW_GUIDELINES.md) and [BRANCH_PROTECTION.md](docs/guides/BRANCH_PROTECTION.md).
