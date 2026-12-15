@@ -32,6 +32,7 @@ class PolicySerializer(serializers.ModelSerializer):
     customer_email = serializers.EmailField(source='customer.user.email', read_only=True)
     policy_holder = PolicyHolderSerializer(read_only=True)
     days_until_expiry = serializers.SerializerMethodField()
+    is_expiring_soon = serializers.SerializerMethodField()
 
     class Meta:
         model = Policy
@@ -54,6 +55,7 @@ class PolicySerializer(serializers.ModelSerializer):
             'start_date',
             'end_date',
             'days_until_expiry',
+            'is_expiring_soon',
             'status',
             'metadata',
             'created_at',
@@ -66,6 +68,12 @@ class PolicySerializer(serializers.ModelSerializer):
 
     def get_days_until_expiry(self, obj):
         return (obj.end_date - date.today()).days
+
+    def get_is_expiring_soon(self, obj):
+        if obj.status != Policy.Status.ACTIVE:
+            return False
+        days_left = (obj.end_date - date.today()).days
+        return 0 <= days_left <= 30
 
 
 class PolicyPurchaseSerializer(serializers.Serializer):
