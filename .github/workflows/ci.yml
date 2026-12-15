@@ -38,3 +38,17 @@ jobs:
         run: |
           npm ci || npm install
           npm run build
+
+  ai-engine-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Python dependencies
+        run: |
+          pip install -r backend/requirements.txt
+      - name: Verify local AI/ML training and evaluation pipeline
+        run: |
+          python -c "import ai_engine.training.evaluate_models as ev; m = ev.evaluate_local_models(); assert 'risk_assessment_metrics' in m and 'fraud_detection_metrics' in m, m; print('AI checks passed:', list(m.keys()))"
