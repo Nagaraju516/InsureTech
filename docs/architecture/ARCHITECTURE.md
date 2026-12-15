@@ -32,3 +32,10 @@ InsureTech follows a clean **3-tier modular architecture** running 100% locally:
 - ORM parameterized queries preventing SQL injection.
 - File upload extension + MIME/size validation (`pdf`, `png`, `jpg`, `jpeg`, <= 5 MB) with authenticated download endpoint (no unguarded public media listing).
 - `AuditLog` records every sensitive action (logins, product changes, policy purchases, claim decisions, fraud alert resolutions, rating moderation).
+
+## 3. JWT Lifecycle & RBAC Permission Matrix
+- **Token Claims & Rotation**: Access tokens live `2 hours` and include `role` and `username`; refresh tokens rotate on use (`ROTATE_REFRESH_TOKENS=True`) and are blacklisted on `/api/auth/logout/`.
+- **Object Ownership Guards**:
+  - `CUSTOMER`: Restricted strictly to own `Customer`, `Policy`, `Payment`, `Claim`, `ClaimDocument`, `Notification`, and `RiskAssessment` rows.
+  - `ADMIN`: Unlocks `IsAdminRole` analytics, customer management, product management, claim review/approval/settlement, fraud alert triage, CSV reports, and audit logs.
+  - Public routes: `/insurance/categories/`, `/insurance/products/`, `/premiums/calculate/`, `/premiums/config/`, `/analytics/ratings/` (`GET`), and `/auth/health/`.
