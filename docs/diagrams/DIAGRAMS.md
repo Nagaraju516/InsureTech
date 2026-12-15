@@ -83,3 +83,27 @@ stateDiagram-v2
     Settled --> [*]
     Rejected --> [*]
 ```
+
+## 5. Cash-Free Simulated Payment & Policy Activation Sequence
+
+```mermaid
+sequenceDiagram
+    participant C as Customer UI
+    participant API as Payments API
+    participant SIM as Local Simulation Engine
+    participant DB as SQLite / MySQL DB
+    participant N as Notification Service
+
+    C->>API: POST /api/payments/simulate/ (SUCCESS or FAILURE)
+    API->>API: Validate no real card/CVV fields present
+    API->>SIM: Generate TXN-* & RCP-* references
+    alt Simulate SUCCESS
+        API->>DB: Create Payment(SUCCESS) & Policy(ACTIVE)
+        API->>N: Emit Payment + Policy Activation Notification
+        API-->>C: 201 Created + Printable Receipt
+    else Simulate FAILURE / FAILED
+        API->>DB: Create Payment(FAILED), keep Policy(PENDING_PAYMENT)
+        API->>N: Emit Payment Failed Notification
+        API-->>C: 402 Payment Required + Failure Receipt
+    end
+```

@@ -1,0 +1,59 @@
+{
+  "info": {
+    "name": "InsureTech - 09 Local AI Risk Assessment & Fraud Detection",
+    "description": "Tests local 0-100 risk evaluation, what-if simulator, holdout metrics, and fraud-rules endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "adminToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Evaluate Local Risk Score",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.test('Score between 0 and 100 and advisory true', () => { pm.expect(d.risk_score).to.be.within(0, 100); pm.expect(d.is_advisory).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"category_code\": \"HEALTH\", \"age\": 45, \"coverage_amount\": 1000000, \"duration_years\": 5, \"smoker\": true}" },
+        "url": "{{baseUrl}}/intelligence/risk/evaluate/"
+      }
+    },
+    {
+      "name": "Fetch Fraud Rules Catalog",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/intelligence/fraud-rules/"
+      }
+    },
+    {
+      "name": "Fetch Local Model Holdout Metrics",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/intelligence/models/metrics/"
+      }
+    }
+  ]
+}

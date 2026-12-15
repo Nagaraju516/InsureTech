@@ -11,7 +11,7 @@
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/auth/health/` | Public | Backend health check (`?deep=true` checks DB connectivity) |
-| `POST` | `/api/auth/register/` | Public | Register Customer account + profile, returns JWT tokens |
+| `POST` | `/api/auth/register/` | Public | Register Customer account (validated username/email) + profile, returns JWT tokens |
 | `POST` | `/api/auth/login/` | Public | Authenticate by username or email, returns JWT tokens |
 | `POST` | `/api/auth/logout/` | Authenticated | Blacklist refresh token & record audit event |
 | `POST` | `/api/auth/refresh/` | Public (Refresh token) | Rotate and refresh JWT access token |
@@ -25,9 +25,9 @@
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` / `PATCH` | `/api/customers/me/` | Customer | View or update own profile (`phone`, `date_of_birth`, address, `occupation`, `emergency_contact`) |
+| `GET` / `PATCH` | `/api/customers/me/` | Customer | View or update own profile (`phone`, `date_of_birth`, address, `occupation`, `emergency_contact`, `profile_completeness`, `missing_fields`) |
 | `GET` | `/api/customers/dashboard/` | Customer | Live DB KPIs, recent policies, recent claims |
-| `GET` | `/api/customers/` | Admin | Searchable customer directory with policy/claim counts |
+| `GET` | `/api/customers/` | Admin | Searchable customer directory (`?search=&city=&is_active=`) with policy/claim counts |
 | `GET` / `PATCH` | `/api/customers/<id>/` | Admin | View or activate/deactivate customer account |
 
 ## 3. Insurance Catalog (`/api/insurance/`)
@@ -49,7 +49,7 @@
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/policies/my/` | Customer | List customer's own policies (`?status=&category=`) |
 | `POST` | `/api/policies/purchase/` | Customer | Purchase policy with category-specific validation & auto Risk Assessment |
-| `GET` | `/api/policies/<id>/` | Owner / Admin | View single policy detail |
+| `GET` | `/api/policies/<id>/` | Owner / Admin | View single policy detail (`days_until_expiry`, `is_expiring_soon`) |
 | `GET` | `/api/policies/<id>/certificate/` | Owner / Admin | Download branded Policy Schedule & Certificate PDF |
 | `POST` | `/api/policies/<id>/cancel/` | Owner / Admin | Cancel `PENDING_PAYMENT` policy (or admin cancel any policy) |
 | `POST` | `/api/policies/<id>/renew/` | Customer | Generate renewal quote and pending renewal invoice |
@@ -62,6 +62,7 @@
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
+| `GET` | `/api/premiums/config/` | Public | Configurable sample tax rate (`INSURETECH_SAMPLE_TAX_RATE`), tier multipliers & disclaimer |
 | `POST` | `/api/premiums/calculate/` | Public / Customer | Category-specific illustrative calculation + itemized breakdown |
 | `POST` | `/api/premiums/compare-tiers/` | Public / Customer | Side-by-side quote comparison across BASIC, STANDARD, COMPREHENSIVE |
 | `GET` | `/api/premiums/history/` | Customer | Customer's persisted calculation history |
@@ -70,7 +71,7 @@
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/payments/simulate/` | Customer | Cash-free simulation (`SUCCESS` or `FAILURE`); rejects real card fields |
+| `POST` | `/api/payments/simulate/` | Customer | Cash-free simulation (`SUCCESS`, `FAILURE`, or `FAILED`); rejects real card fields |
 | `GET` | `/api/payments/my/` | Customer | Customer payment history |
 | `GET` | `/api/payments/<id>/receipt/` | Owner / Admin | Demonstration transaction receipt |
 | `GET` | `/api/payments/<id>/receipt-pdf/` | Owner / Admin | Download Cash-Free Simulated Payment Receipt PDF |
@@ -108,13 +109,13 @@
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/notifications/` | Authenticated | List in-app notifications (`?unread=true`) |
+| `GET` | `/api/notifications/` | Authenticated | List in-app notifications (`?unread=true&type=POLICY\|PAYMENT\|CLAIM\|RENEWAL`) |
 | `GET` | `/api/notifications/unread-count/` | Authenticated | Lightweight unread notification count |
 | `POST` | `/api/notifications/<id>/read/` | Owner | Mark notification read |
 | `POST` | `/api/notifications/read-all/` | Authenticated | Mark all notifications read |
 | `GET` | `/api/analytics/dashboard/` | Admin | Live KPIs, category distribution, claim status breakdown, open alerts |
 | `GET` | `/api/analytics/trends/` | Admin | Monthly payment/claim trends, fraud severity counts & AI metrics |
-| `GET` | `/api/analytics/reports/?report_type=policies&export=csv` | Admin | JSON or CSV reports (`policies`, `claims`, `payments`, `fraud`) |
+| `GET` | `/api/analytics/reports/?report_type=policies&export=csv` | Admin | JSON or CSV reports (`policies`, `claims`, `payments`, `fraud`) with formula-prefix escaping |
 | `GET` | `/api/analytics/audit-logs/` | Admin | Query security & operational audit trail |
 | `GET` / `POST` | `/api/analytics/ratings/` | Public GET / Auth POST | 1–10 ratings summary & submission (duplicate-protected) |
 | `PATCH` | `/api/analytics/ratings/<id>/moderate/` | Admin | Hide/restore inappropriate feedback |

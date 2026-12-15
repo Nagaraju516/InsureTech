@@ -15,6 +15,9 @@ class NotificationListView(generics.ListAPIView):
         unread = self.request.query_params.get('unread')
         if unread and unread.lower() in ('true', '1'):
             qs = qs.filter(is_read=False)
+        notif_type = self.request.query_params.get('type', '').strip()
+        if notif_type:
+            qs = qs.filter(notification_type__iexact=notif_type)
         return qs
 
 

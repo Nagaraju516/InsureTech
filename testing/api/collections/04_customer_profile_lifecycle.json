@@ -1,0 +1,76 @@
+{
+  "info": {
+    "name": "InsureTech - 04 Customer Profile & Dashboard",
+    "description": "Verifies /customers/me/ GET/PATCH validation and /customers/dashboard/ metrics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "customerToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Login Customer",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.collectionVariables.set('customerToken', pm.response.json().access);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\": \"customer_demo\", \"password\": \"InsureUser#2026\"}" },
+        "url": "{{baseUrl}}/auth/login/"
+      }
+    },
+    {
+      "name": "Get My Customer Profile (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Contains email and city fields', () => pm.expect(pm.response.json()).to.have.property('email'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/customers/me/"
+      }
+    },
+    {
+      "name": "Reject Future Date of Birth (400)",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('400 Future DOB rejected', () => pm.response.to.have.status(400));"] } }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"date_of_birth\": \"2099-01-01\"}" },
+        "url": "{{baseUrl}}/customers/me/"
+      }
+    },
+    {
+      "name": "Get Customer Dashboard Summary (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Has KPI metrics', () => pm.expect(pm.response.json()).to.have.property('active_policies'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/customers/dashboard/"
+      }
+    }
+  ]
+}

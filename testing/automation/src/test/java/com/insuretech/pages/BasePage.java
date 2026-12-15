@@ -5,6 +5,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class BasePage {
@@ -32,5 +33,21 @@ public class BasePage {
 
     public String getBodyText() {
         return waitVisible(By.tagName("body")).getText();
+    }
+
+    protected void selectByValue(By locator, String value) {
+        new Select(waitVisible(locator)).selectByValue(value);
+    }
+
+    protected void waitForUrlContains(String fragment) {
+        wait.until(ExpectedConditions.urlContains(fragment));
+    }
+
+    protected void waitForTextPresent(String text) {
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), text));
+    }
+
+    protected boolean isElementPresent(By locator) {
+        return !driver.findElements(locator).isEmpty();
     }
 }

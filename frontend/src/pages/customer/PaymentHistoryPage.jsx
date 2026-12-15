@@ -8,6 +8,7 @@ export default function PaymentHistoryPage() {
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedReceipt, setSelectedReceipt] = useState(null);
+  const [statusFilter, setStatusFilter] = useState('');
 
   useEffect(() => {
     api
@@ -42,16 +43,38 @@ export default function PaymentHistoryPage() {
     }
   };
 
+  const filteredPayments = statusFilter
+    ? payments.filter((p) => p.status === statusFilter)
+    : payments;
+
   return (
     <PortalLayout role="CUSTOMER">
-      <h1 style={{ marginTop: 0, color: 'var(--navy-900)' }}>Payment History</h1>
-      <p style={{ color: 'var(--slate-600)' }}>
-        Cash-free simulated payment ledger and printable demonstration receipts.
-      </p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+        <div>
+          <h1 style={{ margin: 0, color: 'var(--navy-900)' }}>Payment History</h1>
+          <p style={{ margin: '4px 0 0', color: 'var(--slate-600)' }}>
+            Cash-free simulated payment ledger and printable demonstration receipts.
+          </p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span className="badge badge-teal">{filteredPayments.length} transaction(s)</span>
+          <select
+            aria-label="Filter payments by status"
+            className="form-control"
+            style={{ width: 170 }}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="">All Outcomes</option>
+            <option value="SUCCESS">Success Only</option>
+            <option value="FAILED">Failed Only</option>
+          </select>
+        </div>
+      </div>
 
       {loading ? (
         <div className="card">Loading payments...</div>
-      ) : payments.length === 0 ? (
+      ) : filteredPayments.length === 0 ? (
         <div className="empty-state">No payment transactions recorded yet.</div>
       ) : (
         <div className="table-wrap">
@@ -69,7 +92,7 @@ export default function PaymentHistoryPage() {
               </tr>
             </thead>
             <tbody>
-              {payments.map((pay) => (
+              {filteredPayments.map((pay) => (
                 <tr key={pay.id}>
                   <td><strong>{pay.transaction_reference}</strong></td>
                   <td>{pay.receipt_number}</td>

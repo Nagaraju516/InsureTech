@@ -25,6 +25,14 @@ from apps.payments.models import Payment
 from apps.policies.models import Policy
 
 
+def _csv_safe_cell(value) -> str:
+    """Neutralize leading spreadsheet formula characters in exported CSV cells."""
+    text = '' if value is None else str(value)
+    if text and text[0] in ('=', '+', '-', '@', '\t', '\r'):
+        return "'" + text
+    return text
+
+
 class AdminDashboardAnalyticsView(APIView):
     """Database-backed KPIs and chart data for the Administrator Dashboard."""
 
@@ -218,8 +226,8 @@ class AdminReportExportView(APIView):
             response = HttpResponse(content_type='text/csv')
             response['Content-Disposition'] = f'attachment; filename="insuretech_{report_type}_report.csv"'
             writer = csv.writer(response)
-            writer.writerow(headers)
-            writer.writerows(rows)
+            writer.writerow([_csv_safe_cell(h) for h in headers])
+            writer.writerows([[_csv_safe_cell(cell) for cell in row] for row in rows])
             return response
 
         return Response({'report_type': report_type, 'headers': headers, 'rows': rows, 'count': len(rows)})

@@ -15,6 +15,13 @@
   - **Local ML Scoring**: Uses Scikit-learn `RandomForestClassifier` + `IsolationForest` (or NumPy Logistic Regression + Z-score anomaly distance fallback).
   - **Governance Guarantee**: `is_advisory = True`. Alerts never automatically approve or reject any claim.
 
+### Calibration Thresholds & Diagnostic Helpers
+| Component | Function | Threshold / Output Mapping |
+| :--- | :--- | :--- |
+| Risk Banding | `classify_risk_band(score)` | `Low` (`<30`), `Moderate` (`30–54.99`), `High` (`55–74.99`), `Very High` (`>=75`) |
+| Fraud Severity | `classify_fraud_severity(score)` | `LOW` (`<25`), `MEDIUM` (`25–49.99`), `HIGH` (`50–74.99`), `CRITICAL` (`>=75`) |
+| Dataset Diagnostics | `summarize_synthetic_datasets()` | Verifies category balance across `HEALTH`, `LIFE`, `VEHICLE`, `PROPERTY` and synthetic fraud prevalence (`20%`) |
+
 ---
 
 ## 2. Testing Summary

@@ -1,0 +1,60 @@
+{
+  "info": {
+    "name": "InsureTech - 06 Premium Calculator 4-Category & Boundaries",
+    "description": "Verifies illustrative premium breakdowns across Health, Life, Vehicle, Property, and invalid boundaries.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" }
+  ],
+  "item": [
+    {
+      "name": "Calculate Life Premium",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('Has final_premium', () => pm.expect(Number(pm.response.json().final_premium)).to.be.above(0));"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"category_code\": \"LIFE\", \"coverage_amount\": 2000000, \"duration_years\": 15, \"customer_age\": 32}" },
+        "url": "{{baseUrl}}/premiums/calculate/"
+      }
+    },
+    {
+      "name": "Calculate Vehicle Premium",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"category_code\": \"VEHICLE\", \"coverage_amount\": 800000, \"duration_years\": 1, \"customer_age\": 28, \"vehicle_age_years\": 3, \"vehicle_type\": \"CAR\", \"coverage_type\": \"COMPREHENSIVE\"}" },
+        "url": "{{baseUrl}}/premiums/calculate/"
+      }
+    },
+    {
+      "name": "Calculate Property Premium",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"category_code\": \"PROPERTY\", \"coverage_amount\": 3500000, \"duration_years\": 5, \"customer_age\": 40, \"property_value\": 5000000, \"fire_and_disaster_cover\": true}" },
+        "url": "{{baseUrl}}/premiums/calculate/"
+      }
+    },
+    {
+      "name": "Reject Negative Coverage Amount (400)",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('400 Invalid boundary rejected', () => pm.response.to.have.status(400));"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"category_code\": \"HEALTH\", \"coverage_amount\": -5000, \"duration_years\": 1, \"customer_age\": 30}" },
+        "url": "{{baseUrl}}/premiums/calculate/"
+      }
+    }
+  ]
+}

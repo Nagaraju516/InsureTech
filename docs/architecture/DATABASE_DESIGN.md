@@ -23,3 +23,7 @@ InsureTech uses a normalized relational schema (3NF) with 15 core tables (14 req
 ## 3. Referential Integrity & Indexing
 - Foreign keys enforce parent-child consistency (`ON DELETE CASCADE` for user-owned records, `ON DELETE RESTRICT` for catalog/product references).
 - Indexes on `Users.role`, `Insurance_Products.category_id`, `Policies.customer_id`, `Policies.status`, `Payments.policy_id`, `Claims.status`, `Fraud_Alerts.status`, `Notifications.(user_id, is_read)`, and `Audit_Logs.action`.
+
+## 4. Schema & Seed Verification Scripts
+- [`database/schema/verify_indexes.sql`](../../database/schema/verify_indexes.sql): Verifies table counts, secondary indexes, and foreign-key constraints on MySQL 8+.
+- [`database/seed_data/verify_seed.sql`](../../database/seed_data/verify_seed.sql): Confirms all 4 insurance categories, 8 active products, role distribution (`ADMIN`/`CUSTOMER`), and `0` fabricated `platform_ratings` rows after `seed_data`.

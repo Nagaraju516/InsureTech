@@ -10,6 +10,8 @@ class CustomerProfileSerializer(serializers.ModelSerializer):
     last_name = serializers.CharField(source='user.last_name')
     is_active = serializers.BooleanField(source='user.is_active', read_only=True)
     age = serializers.IntegerField(read_only=True)
+    profile_completeness = serializers.SerializerMethodField()
+    missing_fields = serializers.SerializerMethodField()
 
     class Meta:
         model = Customer
@@ -31,10 +33,33 @@ class CustomerProfileSerializer(serializers.ModelSerializer):
             'country',
             'occupation',
             'emergency_contact',
+            'profile_completeness',
+            'missing_fields',
             'created_at',
             'updated_at',
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
+
+    def _compute_missing_fields(self, obj):
+        tracked = [
+            'phone',
+            'date_of_birth',
+            'address_line1',
+            'city',
+            'state',
+            'postal_code',
+            'occupation',
+            'emergency_contact',
+        ]
+        return [field for field in tracked if not getattr(obj, field, None)]
+
+    def get_profile_completeness(self, obj):
+        missing = self._compute_missing_fields(obj)
+        completed = 8 - len(missing)
+        return round((completed / 8) * 100)
+
+    def get_missing_fields(self, obj):
+        return self._compute_missing_fields(obj)
 
     def validate_date_of_birth(self, value):
         if value and value >= date.today():

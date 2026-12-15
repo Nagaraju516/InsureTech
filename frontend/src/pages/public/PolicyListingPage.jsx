@@ -121,6 +121,23 @@ export default function PolicyListingPage() {
               <Search size={16} />
               Search
             </button>
+            {(search || category) && (
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => {
+                  setSearch('');
+                  handleCategoryChange('');
+                  loadProducts('', '');
+                }}
+              >
+                <X size={16} />
+                Reset Filters
+              </button>
+            )}
+            <span style={{ fontSize: '0.84rem', color: 'var(--slate-600)', marginLeft: 'auto' }}>
+              {products.length} plan(s) shown
+            </span>
           </form>
         </div>
 

@@ -60,3 +60,14 @@ Traditional insurance workflows are fragmented across disconnected policy lookup
 - **Local Password Reset**: Uses a local demo token flow displayed/verified locally instead of an external SMTP server.
 - **Simulated Payments**: No PCI/card numbers collected; transactions simulate gateway outcomes locally.
 - **Synthetic ML Training Data**: Models train on synthetically generated policy/claim distributions.
+
+## 9. Requirement Traceability Matrix (Sample Mapping)
+| Req ID | Backend Module | Frontend Page / Component | Automated Verification |
+| :--- | :--- | :--- | :--- |
+| FR-01..02 | `accounts`, `customers` | `LoginPage`, `RegisterPage`, `ProfilePage` | `test_jwt_claims.py`, `test_customer_completeness.py` |
+| FR-03..04 | `insurance`, `policies` | `CategoriesPage`, `PolicyListingPage`, `MyPoliciesPage` | `test_insurance_category_stats.py`, `test_policy_idor_guards.py` |
+| FR-05 | `premiums` | `PremiumCalculatorPage` | `test_premium_config.py`, `test_premium_category_matrix.py` |
+| FR-06 | `payments` | `PaymentModal`, `PaymentHistoryPage` | `test_payment_failed_choice.py`, `test_payment_receipt_idor.py` |
+| FR-07 | `claims` | `SubmitClaimPage`, `ClaimTrackingPage`, `AdminClaimsPage` | `test_claim_upload_validation.py`, `test_claim_state_matrix.py` |
+| FR-08..09 | `intelligence`, `ai_engine` | `AdminRiskAssessmentPage`, `AdminFraudAlertsPage` | `test_ai_risk_bands.py`, `test_ai_fraud_anomalies.py` |
+| FR-10..11 | `notifications`, `analytics` | `NotificationsPage`, `RatingWidget`, `AdminDashboardPage` | `test_notifications_owner_guard.py`, `test_ratings_math_moderation.py` |
