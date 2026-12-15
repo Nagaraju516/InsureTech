@@ -71,7 +71,7 @@
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/payments/simulate/` | Customer | Cash-free simulation (`SUCCESS` or `FAILURE`); rejects real card fields |
+| `POST` | `/api/payments/simulate/` | Customer | Cash-free simulation (`SUCCESS`, `FAILURE`, or `FAILED`); rejects real card fields |
 | `GET` | `/api/payments/my/` | Customer | Customer payment history |
 | `GET` | `/api/payments/<id>/receipt/` | Owner / Admin | Demonstration transaction receipt |
 | `GET` | `/api/payments/<id>/receipt-pdf/` | Owner / Admin | Download Cash-Free Simulated Payment Receipt PDF |
@@ -109,13 +109,13 @@
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/notifications/` | Authenticated | List in-app notifications (`?unread=true`) |
+| `GET` | `/api/notifications/` | Authenticated | List in-app notifications (`?unread=true&type=POLICY\|PAYMENT\|CLAIM\|RENEWAL`) |
 | `GET` | `/api/notifications/unread-count/` | Authenticated | Lightweight unread notification count |
 | `POST` | `/api/notifications/<id>/read/` | Owner | Mark notification read |
 | `POST` | `/api/notifications/read-all/` | Authenticated | Mark all notifications read |
 | `GET` | `/api/analytics/dashboard/` | Admin | Live KPIs, category distribution, claim status breakdown, open alerts |
 | `GET` | `/api/analytics/trends/` | Admin | Monthly payment/claim trends, fraud severity counts & AI metrics |
-| `GET` | `/api/analytics/reports/?report_type=policies&export=csv` | Admin | JSON or CSV reports (`policies`, `claims`, `payments`, `fraud`) |
+| `GET` | `/api/analytics/reports/?report_type=policies&export=csv` | Admin | JSON or CSV reports (`policies`, `claims`, `payments`, `fraud`) with formula-prefix escaping |
 | `GET` | `/api/analytics/audit-logs/` | Admin | Query security & operational audit trail |
 | `GET` / `POST` | `/api/analytics/ratings/` | Public GET / Auth POST | 1–10 ratings summary & submission (duplicate-protected) |
 | `PATCH` | `/api/analytics/ratings/<id>/moderate/` | Admin | Hide/restore inappropriate feedback |
