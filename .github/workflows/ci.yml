@@ -24,6 +24,7 @@ jobs:
           DB_ENGINE: sqlite
         run: |
           python manage.py check
+          python manage.py makemigrations --check --dry-run
           pytest
 
   frontend-build:
