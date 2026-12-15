@@ -134,10 +134,18 @@ export default function PolicyDetailsPage() {
               <div style={{ marginTop: 18, background: 'var(--slate-50)', padding: 12, borderRadius: 8 }}>
                 <strong>Eligibility:</strong> {product.eligibility_summary}
               </div>
+              {product.claim_requirements_summary && (
+                <div style={{ marginTop: 10, background: 'var(--slate-50)', padding: 12, borderRadius: 8 }}>
+                  <strong>Claim Documentation Requirements:</strong> {product.claim_requirements_summary}
+                </div>
+              )}
             </div>
 
             <div className="card">
               <h2 style={{ marginTop: 0, color: 'var(--navy-900)' }}>Configure &amp; Purchase Policy</h2>
+              <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: 'var(--slate-600)' }}>
+                Illustrative local quote engine · Instant simulated checkout without real card charges.
+              </p>
               {error && <div className="alert alert-error">{error}</div>}
 
               {purchasedPolicy ? (
