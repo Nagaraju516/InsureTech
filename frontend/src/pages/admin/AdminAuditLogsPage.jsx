@@ -33,12 +33,28 @@ export default function AdminAuditLogsPage() {
           style={{ display: 'flex', gap: 10 }}
         >
           <input
+            aria-label="Filter audit logs by action"
             className="form-control"
             placeholder="Filter by action (e.g. CLAIM_SUBMITTED, ADMIN_CLAIM_REVIEWED, USER_LOGIN)..."
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
           />
           <button type="submit" className="btn btn-primary">Filter</button>
+          {actionFilter && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => {
+                setActionFilter('');
+                loadLogs('');
+              }}
+            >
+              Clear
+            </button>
+          )}
+          <span className="badge badge-teal" style={{ alignSelf: 'center', whiteSpace: 'nowrap' }}>
+            {logs.length} event(s)
+          </span>
         </form>
       </div>
 
