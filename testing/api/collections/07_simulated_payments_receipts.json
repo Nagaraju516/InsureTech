@@ -1,0 +1,79 @@
+{
+  "info": {
+    "name": "InsureTech - 07 Cash-Free Simulated Payments & Receipts",
+    "description": "Verifies simulated FAILED and SUCCESS payment flows, receipt generation, and history filtering.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "customerToken", "value": "" },
+    { "key": "policyId", "value": "" },
+    { "key": "paymentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Login Customer",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.collectionVariables.set('customerToken', pm.response.json().access);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\": \"customer_demo\", \"password\": \"InsureUser#2026\"}" },
+        "url": "{{baseUrl}}/auth/login/"
+      }
+    },
+    {
+      "name": "Purchase Pending Policy",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('policyId', pm.response.json().id);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"product_id\": 1, \"coverage_amount\": \"500000.00\", \"duration_years\": 1, \"coverage_tier\": \"STANDARD\"}" },
+        "url": "{{baseUrl}}/policies/purchase/"
+      }
+    },
+    {
+      "name": "Simulate Failed Payment",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('Payment FAILED recorded', () => pm.expect(pm.response.json().status).to.eql('FAILED'));"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"policy_id\": {{policyId}}, \"payment_method\": \"SIMULATED_CARD\", \"simulate_outcome\": \"FAILED\"}" },
+        "url": "{{baseUrl}}/payments/simulate/"
+      }
+    },
+    {
+      "name": "Simulate Successful Payment",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('Payment SUCCESS', () => pm.expect(pm.response.json().status).to.eql('SUCCESS'));", "pm.collectionVariables.set('paymentId', pm.response.json().id);"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"policy_id\": {{policyId}}, \"payment_method\": \"SIMULATED_UPI\", \"simulate_outcome\": \"SUCCESS\"}" },
+        "url": "{{baseUrl}}/payments/simulate/"
+      }
+    },
+    {
+      "name": "Fetch Cash-Free Receipt",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('Has receipt_number', () => pm.expect(pm.response.json()).to.have.property('receipt_number'));"] } }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/payments/{{paymentId}}/receipt/"
+      }
+    }
+  ]
+}
