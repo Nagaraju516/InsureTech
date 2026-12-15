@@ -49,7 +49,7 @@
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/policies/my/` | Customer | List customer's own policies (`?status=&category=`) |
 | `POST` | `/api/policies/purchase/` | Customer | Purchase policy with category-specific validation & auto Risk Assessment |
-| `GET` | `/api/policies/<id>/` | Owner / Admin | View single policy detail |
+| `GET` | `/api/policies/<id>/` | Owner / Admin | View single policy detail (`days_until_expiry`, `is_expiring_soon`) |
 | `GET` | `/api/policies/<id>/certificate/` | Owner / Admin | Download branded Policy Schedule & Certificate PDF |
 | `POST` | `/api/policies/<id>/cancel/` | Owner / Admin | Cancel `PENDING_PAYMENT` policy (or admin cancel any policy) |
 | `POST` | `/api/policies/<id>/renew/` | Customer | Generate renewal quote and pending renewal invoice |
@@ -62,6 +62,7 @@
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
+| `GET` | `/api/premiums/config/` | Public | Configurable sample tax rate (`INSURETECH_SAMPLE_TAX_RATE`), tier multipliers & disclaimer |
 | `POST` | `/api/premiums/calculate/` | Public / Customer | Category-specific illustrative calculation + itemized breakdown |
 | `POST` | `/api/premiums/compare-tiers/` | Public / Customer | Side-by-side quote comparison across BASIC, STANDARD, COMPREHENSIVE |
 | `GET` | `/api/premiums/history/` | Customer | Customer's persisted calculation history |
