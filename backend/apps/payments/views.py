@@ -69,7 +69,7 @@ class SimulatePaymentView(APIView):
         tx_ref = f"TXN-{timezone.now().strftime('%Y%m%d')}-{secrets.token_hex(4).upper()}"
         rcpt_no = f"RCP-{timezone.now().strftime('%Y%m%d')}-{secrets.token_hex(4).upper()}"
 
-        if data['simulate_outcome'] == 'FAILURE':
+        if data['simulate_outcome'] in ('FAILURE', 'FAILED'):
             reason = data['failure_reason'].strip() or 'Simulated gateway decline for demonstration testing.'
             payment = Payment.objects.create(
                 transaction_reference=tx_ref,
