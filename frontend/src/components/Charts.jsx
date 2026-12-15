@@ -19,7 +19,11 @@ export function HorizontalBarChart({ title, items = [], valueKey = 'count', labe
                   <span style={{ fontWeight: 600, color: 'var(--slate-700)' }}>{item[labelKey]}</span>
                   <span style={{ fontWeight: 700, color: 'var(--navy-900)' }}>{val.toLocaleString()}</span>
                 </div>
-                <div style={{ height: 10, background: 'var(--slate-100)', borderRadius: 999, overflow: 'hidden' }}>
+                <div
+                  role="img"
+                  aria-label={`${item[labelKey]}: ${val.toLocaleString()}`}
+                  style={{ height: 10, background: 'var(--slate-100)', borderRadius: 999, overflow: 'hidden' }}
+                >
                   <div
                     style={{
                       width: `${pct}%`,
@@ -54,7 +58,8 @@ export function StatusBadge({ status }) {
 
 export function formatCurrency(value) {
   const num = Number(value || 0);
-  return `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const safe = Number.isFinite(num) ? num : 0;
+  return `₹${safe.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 const DONUT_PALETTE = ['#0b1f3a', '#0d9488', '#0284c7', '#d97706', '#059669', '#dc2626'];
@@ -72,7 +77,7 @@ export function DonutChart({ title, items = [], labelKey = 'label', valueKey = '
         <div className="empty-state">No data to visualize yet.</div>
       ) : (
         <div style={{ display: 'flex', alignItems: 'center', gap: 22, flexWrap: 'wrap' }}>
-          <svg width="140" height="140" viewBox="0 0 140 140" aria-label={title}>
+          <svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label={`${title}: ${total} total`}>
             {items.map((item, idx) => {
               const val = Number(item[valueKey]) || 0;
               if (val <= 0) return null;
