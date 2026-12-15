@@ -12,6 +12,17 @@ from ai_engine.training.train_models import MODELS_DIR, _encode_risk_features, t
 MODEL_VERSION = 'insuretech-risk-v1.0-local'
 
 
+def classify_risk_band(score: float) -> str:
+    """Map continuous 0-100 risk score into qualitative underwriting risk tiers."""
+    if score < 30:
+        return 'Low'
+    if score < 55:
+        return 'Moderate'
+    if score < 75:
+        return 'High'
+    return 'Very High'
+
+
 def _load_risk_artifacts():
     weights_path = MODELS_DIR / 'local_model_weights.json'
     if not weights_path.exists():
@@ -80,15 +91,7 @@ def assess_underwriting_risk(
         engine_label = 'NumPy Ridge Regression (Local Synthetic Model)'
 
     score = round(float(np.clip(raw_score, 5.0, 98.0)), 2)
-
-    if score < 30:
-        band = 'Low'
-    elif score < 55:
-        band = 'Moderate'
-    elif score < 75:
-        band = 'High'
-    else:
-        band = 'Very High'
+    band = classify_risk_band(score)
 
     contributing: list[dict] = []
     if row['age'] > 55:
