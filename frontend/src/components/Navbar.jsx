@@ -28,7 +28,7 @@ export function Navbar({ unreadCount: propUnread }) {
   return (
     <header className="navbar">
       <div className="container navbar-inner">
-        <Link to="/" className="brand">
+        <Link to="/" className="brand" aria-label="InsureTech Home">
           <span className="brand-badge">
             <ShieldCheck size={20} />
           </span>
@@ -69,11 +69,17 @@ export function Navbar({ unreadCount: propUnread }) {
                   <NavLink to="/dashboard" className="nav-link">
                     Dashboard
                   </NavLink>
-                  <NavLink to="/notifications" className="nav-link" style={{ position: 'relative' }}>
-                    <Bell size={16} style={{ verticalAlign: 'middle' }} />
+                  <NavLink
+                    to="/notifications"
+                    className="nav-link"
+                    style={{ position: 'relative' }}
+                    aria-label={`Notifications (${unreadCount} unread)`}
+                  >
+                    <Bell size={16} style={{ verticalAlign: 'middle' }} aria-hidden="true" />
                     {unreadCount > 0 && (
                       <span
                         className="badge badge-teal"
+                        aria-hidden="true"
                         style={{ marginLeft: 6, background: '#14b8a6', color: '#071326' }}
                       >
                         {unreadCount}
