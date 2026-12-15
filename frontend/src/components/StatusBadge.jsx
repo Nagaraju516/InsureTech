@@ -26,9 +26,15 @@ const CLASS_MAP = {
   'Very High': 'badge-danger',
   CRITICAL: 'badge-danger',
   ESCALATED: 'badge-danger',
+  WITHDRAWN: 'badge-danger',
 };
 
 export default function StatusBadge({ value }) {
   const cls = CLASS_MAP[value] || 'badge-teal';
-  return <span className={`badge ${cls}`}>{value}</span>;
+  const readable = String(value || '').replaceAll('_', ' ');
+  return (
+    <span className={`badge ${cls}`} role="status" aria-label={`Status: ${readable}`} title={readable}>
+      {value}
+    </span>
+  );
 }
