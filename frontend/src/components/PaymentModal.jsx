@@ -57,7 +57,12 @@ export function PaymentModal({ policy, amountOverride, purpose = 'AUTO', onClose
             <CreditCard size={22} color="var(--teal-600)" />
             Cash-Free Simulated Payment Gateway
           </h2>
-          <button type="button" className="btn btn-outline btn-sm" onClick={onClose}>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            aria-label="Close simulated payment dialog"
+            onClick={onClose}
+          >
             Close
           </button>
         </div>
@@ -100,6 +105,9 @@ export function PaymentModal({ policy, amountOverride, purpose = 'AUTO', onClose
                 <option value="SIMULATED_NETBANKING">Simulated NetBanking</option>
                 <option value="SIMULATED_WALLET">Simulated Wallet</option>
               </select>
+              <small style={{ color: 'var(--slate-600)', display: 'block', marginTop: 4 }}>
+                No card numbers, CVV, or bank credentials are collected or stored.
+              </small>
             </div>
 
             <div className="form-group">
