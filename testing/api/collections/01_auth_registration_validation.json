@@ -1,0 +1,80 @@
+{
+  "info": {
+    "name": "InsureTech - 01 Auth Registration Validation",
+    "description": "Tests customer registration success and input validation boundaries.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" }
+  ],
+  "item": [
+    {
+      "name": "Register New Customer (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "pm.test('Returns JWT tokens and CUSTOMER role', () => { pm.expect(data.access).to.be.a('string'); pm.expect(data.user.role).to.eql('CUSTOMER'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"pm_cust_{{$timestamp}}\", \"email\": \"pm_cust_{{$timestamp}}@example.local\", \"password\": \"StrongPass#2026\", \"confirm_password\": \"StrongPass#2026\", \"first_name\": \"Postman\", \"last_name\": \"Tester\"}"
+        },
+        "url": "{{baseUrl}}/auth/register/"
+      }
+    },
+    {
+      "name": "Reject Weak Password Registration (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"weak_user_{{$timestamp}}\", \"email\": \"weak_{{$timestamp}}@example.local\", \"password\": \"123\", \"confirm_password\": \"123\", \"first_name\": \"Weak\", \"last_name\": \"Pass\"}"
+        },
+        "url": "{{baseUrl}}/auth/register/"
+      }
+    },
+    {
+      "name": "Reject Duplicate Demo Username (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"customer_demo\", \"email\": \"customer_demo@insuretech.local\", \"password\": \"InsureUser#2026\", \"confirm_password\": \"InsureUser#2026\", \"first_name\": \"Dup\", \"last_name\": \"User\"}"
+        },
+        "url": "{{baseUrl}}/auth/register/"
+      }
+    }
+  ]
+}
