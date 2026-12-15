@@ -3,11 +3,19 @@
     <test name="Authentication and Public Portal Tests">
         <classes>
             <class name="com.insuretech.tests.PublicAndAuthTests" />
+            <class name="com.insuretech.tests.NavigationAndPublicUiTests" />
         </classes>
     </test>
-    <test name="Policy, Claim, and Admin Workflow Tests">
+    <test name="Policy, Claim, Calculator, and Admin Workflow Tests">
         <classes>
             <class name="com.insuretech.tests.PolicyClaimAndAdminTests" />
+            <class name="com.insuretech.tests.CalculatorRegressionTests" />
+            <class name="com.insuretech.tests.SecurityBoundaryTests" />
+        </classes>
+    </test>
+    <test name="End-to-End Integration Suite">
+        <classes>
+            <class name="com.insuretech.tests.InsureTechE2ETest" />
         </classes>
     </test>
 </suite>
