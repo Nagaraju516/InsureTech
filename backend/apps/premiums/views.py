@@ -1,3 +1,4 @@
+from django.conf import settings
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -7,7 +8,7 @@ from apps.customers.models import Customer
 from apps.insurance.models import InsuranceCategory
 from apps.premiums.models import PremiumCalculation
 from apps.premiums.serializers import PremiumCalculateInputSerializer, PremiumCalculationSerializer
-from apps.premiums.services import calculate_illustrative_premium
+from apps.premiums.services import ILLUSTRATIVE_DISCLAIMER, TIER_FACTORS, calculate_illustrative_premium
 
 
 class CalculatePremiumView(APIView):
@@ -142,3 +143,19 @@ class ComparePremiumTiersView(APIView):
                 }
             )
         return Response({'category_code': data['category_code'], 'tiers': tiers, 'is_illustrative': True})
+
+
+class PremiumConfigView(APIView):
+    """Returns configurable illustrative tax rate, tier multipliers, and transparent disclaimer."""
+
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        return Response(
+            {
+                'tax_rate_percent': float(settings.INSURETECH_SAMPLE_TAX_RATE),
+                'tiers': {k: str(v) for k, v in TIER_FACTORS.items()},
+                'disclaimer': ILLUSTRATIVE_DISCLAIMER,
+                'is_illustrative': True,
+            }
+        )
