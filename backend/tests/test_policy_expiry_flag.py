@@ -12,7 +12,13 @@ def test_policy_is_expiring_soon_flag_only_true_within_30_days_for_active(api_cl
 
     created = api_client.post(
         '/api/policies/purchase/',
-        {'product_id': prod_id, 'coverage_amount': '600000.00', 'duration_years': 5},
+        {
+            'product_id': prod_id,
+            'coverage_amount': '600000.00',
+            'duration_years': 5,
+            'nominee_name': 'Asha Rao',
+            'nominee_relationship': 'Spouse',
+        },
         format='json',
     )
     assert created.status_code == 201

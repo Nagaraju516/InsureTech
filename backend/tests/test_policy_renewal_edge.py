@@ -12,7 +12,13 @@ def test_policy_renewal_quote_flow_and_cancelled_rejection(api_client, customer_
 
     purchase = api_client.post(
         '/api/policies/purchase/',
-        {'product_id': prod_id, 'coverage_amount': '1000000.00', 'duration_years': 2, 'property_address': '42 Park Street'},
+        {
+            'product_id': prod_id,
+            'coverage_amount': '1000000.00',
+            'duration_years': 2,
+            'property_address': '42 Park Street',
+            'property_value': '2500000.00',
+        },
         format='json',
     )
     assert purchase.status_code == 201
