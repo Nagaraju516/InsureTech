@@ -92,3 +92,19 @@ def generate_fraud_dataset(n_samples: int = 800, seed: int = 108) -> list[dict]:
             }
         )
     return rows
+
+
+def summarize_synthetic_datasets(n_samples: int = 800) -> dict:
+    """Compute category distribution, mean risk score, and fraud prevalence for diagnostics."""
+    underwriting = generate_underwriting_dataset(n_samples=n_samples)
+    fraud = generate_fraud_dataset(n_samples=n_samples)
+    category_counts = {cat: sum(1 for row in underwriting if row['category_code'] == cat) for cat in CATEGORY_CODES}
+    mean_risk = round(sum(row['risk_score'] for row in underwriting) / max(len(underwriting), 1), 2)
+    fraud_positives = sum(1 for row in fraud if row['is_fraud'] == 1)
+    return {
+        'underwriting_samples': len(underwriting),
+        'fraud_samples': len(fraud),
+        'category_counts': category_counts,
+        'mean_risk_score': mean_risk,
+        'fraud_rate_percent': round((fraud_positives / max(len(fraud), 1)) * 100.0, 2),
+    }
