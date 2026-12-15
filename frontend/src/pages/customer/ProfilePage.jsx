@@ -59,6 +59,28 @@ export default function ProfilePage() {
   return (
     <PortalLayout>
       <h1 style={{ margin: '0 0 18px', color: 'var(--navy-900)' }}>My Profile</h1>
+      {form.profile_completeness != null && (
+        <div className="card" style={{ marginBottom: 18 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <strong style={{ color: 'var(--navy-900)' }}>Profile Completeness</strong>
+            <span className="badge badge-teal">{form.profile_completeness}% Complete</span>
+          </div>
+          <div
+            role="progressbar"
+            aria-valuenow={form.profile_completeness}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            style={{ height: 10, background: 'var(--slate-100)', borderRadius: 999, overflow: 'hidden' }}
+          >
+            <div style={{ width: `${form.profile_completeness}%`, height: '100%', background: 'var(--teal-600)' }} />
+          </div>
+          {Array.isArray(form.missing_fields) && form.missing_fields.length > 0 && (
+            <p style={{ margin: '8px 0 0', fontSize: '0.82rem', color: 'var(--slate-600)' }}>
+              Remaining fields: {form.missing_fields.map((f) => f.replaceAll('_', ' ')).join(', ')}
+            </p>
+          )}
+        </div>
+      )}
       {message && <div className="alert alert-success">{message}</div>}
       {error && <div className="alert alert-error">{error}</div>}
 
