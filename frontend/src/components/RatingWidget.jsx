@@ -117,14 +117,21 @@ export function RatingWidget({ reviewableType = 'PLATFORM', reviewableId = 0, al
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label" htmlFor="rating-feedback">
-                    Written Feedback
-                  </label>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <label className="form-label" htmlFor="rating-feedback">
+                      Written Feedback
+                    </label>
+                    <span style={{ fontSize: '0.76rem', color: 'var(--slate-600)' }}>
+                      {feedback.length}/500 chars
+                    </span>
+                  </div>
                   <textarea
                     id="rating-feedback"
                     className="form-control"
                     rows={3}
                     required
+                    minLength={5}
+                    maxLength={500}
                     placeholder="Share honest feedback about usability, clarity, or claim tracking..."
                     value={feedback}
                     onChange={(e) => setFeedback(e.target.value)}
