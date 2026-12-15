@@ -6,11 +6,17 @@ import api from '../../services/api';
 export default function NotificationsPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [typeFilter, setTypeFilter] = useState('');
 
   const loadNotifications = () => {
     setLoading(true);
+    const params = new URLSearchParams();
+    if (unreadOnly) params.set('unread', 'true');
+    if (typeFilter) params.set('type', typeFilter);
+    const q = params.toString() ? `?${params.toString()}` : '';
     api
-      .get('/notifications/')
+      .get(`/notifications/${q}`)
       .then((res) => setItems(res.data?.results || res.data || []))
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -18,7 +24,7 @@ export default function NotificationsPage() {
 
   useEffect(() => {
     loadNotifications();
-  }, []);
+  }, [unreadOnly, typeFilter]);
 
   const markRead = async (id) => {
     await api.post(`/notifications/${id}/read/`);
@@ -32,7 +38,7 @@ export default function NotificationsPage() {
 
   return (
     <PortalLayout role="CUSTOMER">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
         <div>
           <h1 style={{ margin: 0, color: 'var(--navy-900)', display: 'flex', alignItems: 'center', gap: 10 }}>
             <Bell size={24} color="var(--teal-600)" />
@@ -42,9 +48,28 @@ export default function NotificationsPage() {
             In-app policy, simulated payment, renewal, and claim status alerts.
           </p>
         </div>
-        <button type="button" className="btn btn-outline btn-sm" onClick={markAllRead}>
-          <CheckCheck size={15} /> Mark All Read
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <select
+            aria-label="Filter notifications by type"
+            className="form-control"
+            style={{ width: 150 }}
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+          >
+            <option value="">All Types</option>
+            <option value="POLICY">Policy</option>
+            <option value="PAYMENT">Payment</option>
+            <option value="CLAIM">Claim</option>
+            <option value="RENEWAL">Renewal</option>
+          </select>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.88rem', cursor: 'pointer' }}>
+            <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} />
+            Unread Only
+          </label>
+          <button type="button" className="btn btn-outline btn-sm" onClick={markAllRead}>
+            <CheckCheck size={15} /> Mark All Read
+          </button>
+        </div>
       </div>
 
       {loading ? (
