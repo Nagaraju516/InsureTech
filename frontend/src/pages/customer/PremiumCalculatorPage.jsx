@@ -103,6 +103,28 @@ export default function PremiumCalculatorPage() {
           Compute transparent illustrative premiums across Health, Life, Vehicle, and Property lines.
         </p>
 
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+          {[
+            { label: 'Sample Health Quote', category_code: 'HEALTH', coverage_amount: 500000, duration_years: 2, customer_age: 35, family_members_count: 2 },
+            { label: 'Sample Life Quote', category_code: 'LIFE', coverage_amount: 2000000, duration_years: 15, customer_age: 32 },
+            { label: 'Sample Vehicle Quote', category_code: 'VEHICLE', coverage_amount: 800000, duration_years: 1, customer_age: 29, vehicle_age_years: 2 },
+            { label: 'Sample Property Quote', category_code: 'PROPERTY', coverage_amount: 3500000, duration_years: 5, customer_age: 40, property_value: 5000000 },
+          ].map((preset) => (
+            <button
+              key={preset.category_code}
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => {
+                const { label, ...fields } = preset;
+                setForm((prev) => ({ ...prev, ...fields, product_id: '' }));
+                setError('');
+              }}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+
         <div className="grid-2" style={{ alignItems: 'start' }}>
           <div className="card">
             {error && <div className="alert alert-error">{error}</div>}
