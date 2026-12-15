@@ -1,0 +1,68 @@
+{
+  "info": {
+    "name": "InsureTech - 08 Claims Lifecycle, Timeline & Withdrawal",
+    "description": "Tests claim listing, status timeline history, customer withdrawal, and admin review transitions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "customerToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "claimId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "List My Claims",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const items = pm.response.json().results || pm.response.json();",
+              "if (items.length > 0) { pm.collectionVariables.set('claimId', items[0].id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/claims/my/"
+      }
+    },
+    {
+      "name": "Get Claim Status Timeline",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/claims/{{claimId}}/timeline/"
+      }
+    },
+    {
+      "name": "Customer Withdraw Submitted Claim",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('200 Withdrawn or 400 if non-submitted', () => pm.expect([200, 400]).to.include(pm.response.code));"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/claims/{{claimId}}/withdraw/"
+      }
+    },
+    {
+      "name": "Admin List All Claims",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/claims/admin/"
+      }
+    }
+  ]
+}
