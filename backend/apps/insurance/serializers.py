@@ -4,6 +4,12 @@ from apps.insurance.models import InsuranceCategory, InsuranceProduct
 
 class InsuranceCategorySerializer(serializers.ModelSerializer):
     product_count = serializers.IntegerField(read_only=True, default=0)
+    min_base_rate_percent = serializers.DecimalField(
+        max_digits=6, decimal_places=4, read_only=True, default=None, allow_null=True
+    )
+    max_coverage_limit = serializers.DecimalField(
+        max_digits=14, decimal_places=2, read_only=True, default=None, allow_null=True
+    )
 
     class Meta:
         model = InsuranceCategory
@@ -16,6 +22,8 @@ class InsuranceCategorySerializer(serializers.ModelSerializer):
             'claim_requirements_summary',
             'is_active',
             'product_count',
+            'min_base_rate_percent',
+            'max_coverage_limit',
             'created_at',
             'updated_at',
         ]
