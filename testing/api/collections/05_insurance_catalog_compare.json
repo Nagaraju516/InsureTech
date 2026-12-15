@@ -1,0 +1,66 @@
+{
+  "info": {
+    "name": "InsureTech - 05 Insurance Categories, Search & Compare",
+    "description": "Verifies all 4 insurance categories, product search filtering, and side-by-side compare endpoint.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" }
+  ],
+  "item": [
+    {
+      "name": "List All 4 Insurance Categories",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const items = pm.response.json().results || pm.response.json();",
+              "pm.test('Contains 4 categories', () => pm.expect(items.length).to.eql(4));"
+            ]
+          }
+        }
+      ],
+      "request": { "method": "GET", "url": "{{baseUrl}}/insurance/categories/" }
+    },
+    {
+      "name": "Filter Vehicle Products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const items = pm.response.json().results || pm.response.json();",
+              "pm.test('All returned are VEHICLE', () => items.forEach(p => pm.expect(p.category_code).to.eql('VEHICLE')));"
+            ]
+          }
+        }
+      ],
+      "request": { "method": "GET", "url": "{{baseUrl}}/insurance/products/?category=VEHICLE" }
+    },
+    {
+      "name": "Search Term Life Products",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }
+      ],
+      "request": { "method": "GET", "url": "{{baseUrl}}/insurance/products/?search=Life" }
+    },
+    {
+      "name": "Compare Two Products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Returns comparison products list', () => pm.expect(pm.response.json().products.length).to.eql(2));"
+            ]
+          }
+        }
+      ],
+      "request": { "method": "GET", "url": "{{baseUrl}}/insurance/products/compare/?ids=1,2" }
+    }
+  ]
+}
