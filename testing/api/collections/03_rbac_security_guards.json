@@ -1,0 +1,68 @@
+{
+  "info": {
+    "name": "InsureTech - 03 RBAC & Unauthenticated Guards",
+    "description": "Verifies unauthenticated requests get 401 and customer tokens receive 403 on admin routes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "customerToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Unauthenticated Access Blocked (401)",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"] } }
+      ],
+      "request": { "method": "GET", "url": "{{baseUrl}}/policies/my/" }
+    },
+    {
+      "name": "Customer Token Acquire",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["pm.collectionVariables.set('customerToken', pm.response.json().access);"] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\": \"customer_demo\", \"password\": \"InsureUser#2026\"}" },
+        "url": "{{baseUrl}}/auth/login/"
+      }
+    },
+    {
+      "name": "Customer Blocked From Admin Analytics (403)",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('403 Forbidden', () => pm.response.to.have.status(403));"] } }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/analytics/dashboard/"
+      }
+    },
+    {
+      "name": "Customer Blocked From Admin Audit Logs (403)",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('403 Forbidden', () => pm.response.to.have.status(403));"] } }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/analytics/audit-logs/"
+      }
+    },
+    {
+      "name": "Customer Blocked From Admin Claims List (403)",
+      "event": [
+        { "listen": "test", "script": { "exec": ["pm.test('403 Forbidden', () => pm.response.to.have.status(403));"] } }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/claims/admin/"
+      }
+    }
+  ]
+}
