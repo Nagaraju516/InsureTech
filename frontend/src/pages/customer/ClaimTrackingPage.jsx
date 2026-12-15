@@ -9,6 +9,7 @@ export default function ClaimTrackingPage() {
   const [claims, setClaims] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [error, setError] = useState('');
   const [uploadMsg, setUploadMsg] = useState('');
 
@@ -79,7 +80,16 @@ export default function ClaimTrackingPage() {
             Monitor claim decisions, administrator remarks, and supporting evidence.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <input
+            type="text"
+            aria-label="Search claims"
+            className="form-control"
+            style={{ width: 210 }}
+            placeholder="Search claim ref or title..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
           <select className="form-control" style={{ width: 220 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="">All Statuses</option>
             <option value="Submitted">Submitted</option>
@@ -102,7 +112,17 @@ export default function ClaimTrackingPage() {
         <div className="empty-state">No claims found.</div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {claims.map((c) => (
+          {claims
+            .filter((c) => {
+              const q = searchQuery.trim().toLowerCase();
+              if (!q) return true;
+              return (
+                (c.claim_reference || '').toLowerCase().includes(q) ||
+                (c.title || '').toLowerCase().includes(q) ||
+                (c.policy_number || '').toLowerCase().includes(q)
+              );
+            })
+            .map((c) => (
             <div key={c.id} className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10 }}>
                 <div>
