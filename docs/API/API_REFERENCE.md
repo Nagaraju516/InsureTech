@@ -11,7 +11,7 @@
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/auth/health/` | Public | Backend health check (`?deep=true` checks DB connectivity) |
-| `POST` | `/api/auth/register/` | Public | Register Customer account + profile, returns JWT tokens |
+| `POST` | `/api/auth/register/` | Public | Register Customer account (validated username/email) + profile, returns JWT tokens |
 | `POST` | `/api/auth/login/` | Public | Authenticate by username or email, returns JWT tokens |
 | `POST` | `/api/auth/logout/` | Authenticated | Blacklist refresh token & record audit event |
 | `POST` | `/api/auth/refresh/` | Public (Refresh token) | Rotate and refresh JWT access token |
@@ -25,9 +25,9 @@
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` / `PATCH` | `/api/customers/me/` | Customer | View or update own profile (`phone`, `date_of_birth`, address, `occupation`, `emergency_contact`) |
+| `GET` / `PATCH` | `/api/customers/me/` | Customer | View or update own profile (`phone`, `date_of_birth`, address, `occupation`, `emergency_contact`, `profile_completeness`, `missing_fields`) |
 | `GET` | `/api/customers/dashboard/` | Customer | Live DB KPIs, recent policies, recent claims |
-| `GET` | `/api/customers/` | Admin | Searchable customer directory with policy/claim counts |
+| `GET` | `/api/customers/` | Admin | Searchable customer directory (`?search=&city=&is_active=`) with policy/claim counts |
 | `GET` / `PATCH` | `/api/customers/<id>/` | Admin | View or activate/deactivate customer account |
 
 ## 3. Insurance Catalog (`/api/insurance/`)
