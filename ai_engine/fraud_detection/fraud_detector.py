@@ -8,6 +8,23 @@ import numpy as np
 from ai_engine.training.train_models import MODELS_DIR, _encode_fraud_features, train_all_local_models
 
 
+def classify_fraud_severity(score: float) -> tuple[str, str]:
+    """Map numeric fraud score to severity level and human-review recommendation."""
+    if score >= 75:
+        return (
+            'CRITICAL',
+            'Escalate for senior investigator audit and request original supporting documents before any payout.',
+        )
+    if score >= 50:
+        return (
+            'HIGH',
+            'Hold for manual verification: cross-check incident timeline, policy coverage, and claimant history.',
+        )
+    if score >= 25:
+        return ('MEDIUM', 'Perform standard secondary verification during claim review.')
+    return ('LOW', 'No significant anomalies detected; proceed with standard human administrator review.')
+
+
 def _load_fraud_artifacts():
     weights_path = MODELS_DIR / 'local_model_weights.json'
     if not weights_path.exists():
@@ -146,19 +163,7 @@ def evaluate_claim_fraud(
         ml_engine = 'NumPy Logistic + Z-Score Anomaly Detector'
 
     combined_score = round(float(np.clip(max(rule_points, 0.55 * rule_points + 0.45 * ml_score), 0.0, 99.0)), 2)
-
-    if combined_score >= 75:
-        severity = 'CRITICAL'
-        recommendation = 'Escalate for senior investigator audit and request original supporting documents before any payout.'
-    elif combined_score >= 50:
-        severity = 'HIGH'
-        recommendation = 'Hold for manual verification: cross-check incident timeline, policy coverage, and claimant history.'
-    elif combined_score >= 25:
-        severity = 'MEDIUM'
-        recommendation = 'Perform standard secondary verification during claim review.'
-    else:
-        severity = 'LOW'
-        recommendation = 'No significant anomalies detected; proceed with standard human administrator review.'
+    severity, recommendation = classify_fraud_severity(combined_score)
 
     should_alert = combined_score >= 25.0 or len(indicators) > 0
     if not indicators and combined_score >= 25.0:
