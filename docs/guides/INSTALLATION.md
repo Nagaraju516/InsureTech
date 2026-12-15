@@ -74,3 +74,8 @@ TestNG HTML/Surefire reports are generated in `testing/automation/target/surefir
    git push -u origin develop
    ```
 3. Enable branch protection on `main` and `develop` per `CONTRIBUTING.md`.
+
+## 5. Quick Health & Build Verification
+- **Backend Health Check**: `GET http://127.0.0.1:8000/api/auth/health/?deep=true` should return `{"status": "ok", "database": "connected"}`.
+- **Frontend Production Build**: Run `npm run build` inside `frontend/` to verify zero Vite/JSX bundle errors.
+- **Database Integrity Checks**: Run `database/schema/verify_indexes.sql` (MySQL) and `database/seed_data/verify_seed.sql` (MySQL/SQLite).
