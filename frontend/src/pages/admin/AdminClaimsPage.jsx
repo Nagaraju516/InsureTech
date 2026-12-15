@@ -64,6 +64,23 @@ export default function AdminClaimsPage() {
     window.URL.revokeObjectURL(url);
   };
 
+  const handleExportClaimsCsv = async () => {
+    setError('');
+    try {
+      const res = await api.get('/analytics/reports/?report_type=claims&export=csv', { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'text/csv' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'insuretech_claims_report.csv');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to export claims CSV.'));
+    }
+  };
+
   return (
     <PortalLayout role="ADMIN">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
@@ -73,15 +90,20 @@ export default function AdminClaimsPage() {
             Human administrators make all final claim decisions. AI fraud scores are strictly advisory.
           </p>
         </div>
-        <select className="form-control" style={{ width: 230 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="">All Statuses</option>
-          <option value="Submitted">Submitted</option>
-          <option value="Under Review">Under Review</option>
-          <option value="Additional Information Required">Additional Info Required</option>
-          <option value="Approved">Approved</option>
-          <option value="Rejected">Rejected</option>
-          <option value="Settled">Settled</option>
-        </select>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <select className="form-control" style={{ width: 230 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="">All Statuses</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Additional Information Required">Additional Info Required</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Settled">Settled</option>
+          </select>
+          <button type="button" className="btn btn-outline btn-sm" onClick={handleExportClaimsCsv}>
+            <Download size={15} /> Export Claims CSV
+          </button>
+        </div>
       </div>
 
       {loading ? (
